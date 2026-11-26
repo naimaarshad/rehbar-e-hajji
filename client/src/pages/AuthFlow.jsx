@@ -325,7 +325,7 @@ function RegisterPanel({ onSwitch, onRegistered, onFocusField }) {
       {/* Password strength bar */}
       {form.password.length > 0 && (
         <div className="mt-3 mb-4">
-          <div className="h-1 rounded-full overflow-hidden" style={{ backgroundColor: "rgba(22, 36, 28, 0.08)" }}>
+          <div className="h-1 rounded-full overflow-hidden" style={{ backgroundColor: "rgba(42, 53, 40, 0.08)" }}>
             <PasswordStrengthBar strength={passwordStrength} />
           </div>
           <p className="text-xs text-ink/40 mt-1 font-mono">
@@ -448,11 +448,11 @@ function VerifyPanel({ email, onSwitch, onSuccess }) {
         {resendCount > 0 ? (
           <div className="flex items-center gap-2 text-sm text-ink/40">
             <svg width="28" height="28" viewBox="0 0 28 28" className="flex-shrink-0">
-              <circle cx="14" cy="14" r="12" fill="none" stroke="rgba(22, 36, 28, 0.08)" strokeWidth="2.5" />
+              <circle cx="14" cy="14" r="12" fill="none" stroke="rgba(42, 53, 40, 0.08)" strokeWidth="2.5" />
               <circle
                 ref={ringRef}
                 cx="14" cy="14" r="12" fill="none"
-                stroke="var(--emerald, #2F5233)" strokeWidth="2.5"
+                stroke="var(--emerald, #4F6F52)" strokeWidth="2.5"
                 strokeDasharray={2 * Math.PI * 12}
                 strokeDashoffset={0}
                 strokeLinecap="round"
@@ -499,9 +499,9 @@ function PasswordStrengthBar({ strength }) {
   const prefersReduced = useReducedMotion();
   const pct = (strength / 5) * 100;
   const color =
-    strength < 2 ? "var(--clay-alert, #A64B39)"
-    : strength < 4 ? "var(--gold, #B8863E)"
-    : "var(--emerald, #2F5233)";
+    strength < 2 ? "var(--clay-alert, #B42318)"
+    : strength < 4 ? "var(--gold, #BF5B32)"
+    : "var(--emerald, #4F6F52)";
 
   useEffect(() => {
     if (prefersReduced || !barRef.current) return;

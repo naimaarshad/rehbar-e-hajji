@@ -57,7 +57,7 @@ export default function FloatingInput({
         gsap.to(labelRef.current, {
           y: -28,
           scale: 0.78,
-          color: "var(--emerald, #2F5233)",
+          color: "var(--emerald, #4F6F52)",
           duration: 0.25,
           ease: "power2.out",
         });
@@ -79,7 +79,7 @@ export default function FloatingInput({
         gsap.to(labelRef.current, {
           y: 0,
           scale: 1,
-          color: "rgba(22, 36, 28, 0.5)",
+          color: "rgba(42, 53, 40, 0.5)",
           duration: 0.25,
           ease: "power2.out",
         });
@@ -114,7 +114,7 @@ export default function FloatingInput({
   useEffect(() => {
     if (prefersReduced) return;
     if (value.length > 0 && labelRef.current) {
-      gsap.set(labelRef.current, { y: -28, scale: 0.78, color: "rgba(22, 36, 28, 0.5)" });
+      gsap.set(labelRef.current, { y: -28, scale: 0.78, color: "rgba(42, 53, 40, 0.5)" });
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -8,6 +8,27 @@ import { useAuth } from "../context/AuthContext";
 import { useAlert } from "../components/Alert";
 import SlidingPill from "../components/SlidingPill";
 import useReducedMotion from "../hooks/useReducedMotion";
+import PageShell from "../components/PageShell";
+
+// Background photo per tab (blur: px, pos: CSS background-position)
+const BACKGROUNDS = {
+  preparation: { src: "/images/nabawi-umbrellas.jpg", blur: 2, pos: "center" }, // Preparation tab
+  ritual:      { src: "/images/nabawi-umbrellas.jpg", blur: 2, pos: "center" }, // Ritual Progress tab
+};
+
+const GLASS =
+  "border border-ink/10 bg-white shadow-sm";
+
+const FILTERS = ["all", "todo", "done"];
+
+function progressMessage(pct, total) {
+  if (total === 0) return "Add your first item to begin.";
+  if (pct === 100) return "Ma sha Allah, everything is complete.";
+  if (pct >= 75) return "Almost there. Just a few left.";
+  if (pct >= 40) return "Good progress. Keep going.";
+  if (pct > 0) return "A good start. Take it step by step.";
+  return "Bismillah. Start with the first item.";
+}
 
 // ═══════════════════════════════════════════════════════════════
 //  Checkbox — SVG checkmark draw-on animation
@@ -61,7 +82,7 @@ function AnimatedCheckbox({ checked, onToggle, disabled }) {
       className={`relative w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-colors duration-200 ${
         checked
           ? "bg-emerald border-emerald"
-          : "border-ink/20 bg-transparent"
+          : "border-ink/30 bg-white"
       }`}
       style={{ willChange: "transform" }}
     >
@@ -91,32 +112,26 @@ function AnimatedCheckbox({ checked, onToggle, disabled }) {
 //  ChecklistItem — one row with group-aware rendering
 // ═══════════════════════════════════════════════════════════════
 
-function ChecklistItem({ item, onToggle, toggling, showGroup, groupLabel }) {
+function ChecklistItem({ item, onToggle, toggling }) {
   const rowRef = useRef(null);
 
   return (
-    <div ref={rowRef} data-item-id={item._id}>
-      {/* Group header label */}
-      {showGroup && groupLabel && (
-        <div className="pt-5 pb-2 first:pt-0">
-          <span className="font-mono text-[11px] uppercase tracking-widest text-ink/35">
-            {groupLabel}
-          </span>
-        </div>
-      )}
-
+    <div ref={rowRef} data-item-id={item._id} className="mb-3">
       {/* Item row */}
       <label
         className={`flex items-start gap-3 rounded-xl p-3.5 transition-all duration-200 cursor-pointer border ${
           item.isChecked
-            ? "bg-emerald/[0.04] border-emerald/15"
-            : "bg-paper border-ink/8 hover:border-ink/20"
+            ? "bg-emerald/[0.07] border-emerald/30"
+            : "bg-white border-ink/10 hover:border-emerald/40 shadow-sm"
         } ${toggling ? "opacity-50 pointer-events-none" : ""}`}
       >
         <input
           type="checkbox"
           checked={item.isChecked}
-          onChange={() => onToggle(item._id, !item.isChecked)}
+          onChange={() => {
+            navigator.vibrate?.(item.isChecked ? 10 : 25);
+            onToggle(item._id, !item.isChecked);
+          }}
           disabled={toggling}
           className="sr-only"
           aria-label={item.label}
@@ -129,15 +144,76 @@ function ChecklistItem({ item, onToggle, toggling, showGroup, groupLabel }) {
         />
 
         <span
-          className={`text-sm leading-relaxed transition-all duration-200 ${
+          className={`text-[15px] font-medium leading-relaxed transition-all duration-200 ${
             item.isChecked
-              ? "text-ink/40 line-through"
+              ? "text-ink/45 line-through decoration-emerald/60"
               : "text-ink"
           }`}
         >
           {item.label}
         </span>
       </label>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  GroupHeader — collapsible section label with mini progress
+// ═══════════════════════════════════════════════════════════════
+
+function GroupHeader({ label, done, total, collapsed, onToggle }) {
+  const pct = total ? (done / total) * 100 : 0;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={!collapsed}
+      className="w-full flex items-center gap-3 pt-5 pb-2 text-start"
+    >
+      <svg
+        className={`w-3.5 h-3.5 text-emerald transition-transform duration-200 ${collapsed ? "-rotate-90" : ""}`}
+        fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}
+        aria-hidden="true"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+      <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-emerald bg-white border border-emerald/20 rounded-full px-3 py-1">
+        {label}
+      </span>
+      <span className="flex-1 h-px bg-ink/15" />
+      <span className="font-mono text-[11px] text-ink/70 tabular-nums bg-white rounded-full px-2 py-0.5">
+        {done}/{total}
+      </span>
+      <span className="w-10 h-1 rounded-full bg-ink/10 overflow-hidden" aria-hidden="true">
+        <span className="block h-full bg-emerald transition-all duration-300" style={{ width: `${pct}%` }} />
+      </span>
+    </button>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  FilterChips — All / To do / Done
+// ═══════════════════════════════════════════════════════════════
+
+function FilterChips({ value, onChange, counts }) {
+  const labels = { all: "All", todo: "To do", done: "Done" };
+  return (
+    <div className="flex items-center justify-center gap-2" role="group" aria-label="Filter items">
+      {FILTERS.map((f) => (
+        <button
+          key={f}
+          type="button"
+          onClick={() => onChange(f)}
+          aria-pressed={value === f}
+          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 border ${
+            value === f
+              ? "bg-emerald text-paper border-emerald shadow-md"
+              : "bg-white text-ink/70 border-ink/15 hover:border-emerald/40"
+          }`}
+        >
+          {labels[f]} <span className="opacity-70">{counts[f]}</span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -165,7 +241,7 @@ function AddItemForm({ onAdd, adding }) {
         onChange={(e) => setLabel(e.target.value)}
         placeholder="Add a custom item…"
         disabled={adding}
-        className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all duration-200 disabled:opacity-40"
+        className="w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all duration-200 disabled:opacity-40"
       />
       <button
         type="submit"
@@ -257,14 +333,14 @@ function ProgressHeader({ checkedCount, totalItems }) {
           <circle
             cx="26" cy="26" r={radius}
             fill="none"
-            stroke="rgba(47, 82, 51, 0.1)"
+            stroke="rgba(79, 111, 82, 0.12)"
             strokeWidth="3.5"
           />
           <circle
             ref={ringRef}
             cx="26" cy="26" r={radius}
             fill="none"
-            stroke="var(--emerald, #2F5233)"
+            stroke="var(--emerald, #4F6F52)"
             strokeWidth="3.5"
             strokeDasharray={circumference}
             strokeDashoffset={circumference}
@@ -282,7 +358,7 @@ function ProgressHeader({ checkedCount, totalItems }) {
 
       {/* Progress bar + count */}
       <div className="flex-1 min-w-0">
-        <div className="h-1.5 bg-ink/8 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-ink/10 rounded-full overflow-hidden">
           <div
             ref={barRef}
             className="h-full bg-emerald rounded-full"
@@ -293,7 +369,7 @@ function ProgressHeader({ checkedCount, totalItems }) {
             }}
           />
         </div>
-        <p className="text-xs font-mono text-ink/40 mt-1">
+        <p className="text-xs font-mono text-ink/60 mt-1">
           {checkedCount}/{totalItems} complete
         </p>
       </div>
@@ -318,6 +394,11 @@ export default function ChecklistPage() {
   const [toggling, setToggling] = useState(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [collapsed, setCollapsed] = useState({});
+  const celebrateRef = useRef(null);
+
+  const toggleGroup = (g) => setCollapsed((c) => ({ ...c, [g]: !c[g] }));
 
   const listRef = useRef(null);
 
@@ -458,34 +539,70 @@ export default function ChecklistPage() {
   );
 
   const checkedCount = items.filter((i) => i.isChecked).length;
+  const pctDone = items.length ? Math.round((checkedCount / items.length) * 100) : 0;
+  const allDone = items.length > 0 && checkedCount === items.length;
+
+  const counts = {
+    all: items.length,
+    todo: items.length - checkedCount,
+    done: checkedCount,
+  };
+  const passesFilter = (item) =>
+    filter === "all" || (filter === "done" ? item.isChecked : !item.isChecked);
+  const groupStats = (list) => ({
+    done: list.filter((i) => i.isChecked).length,
+    total: list.length,
+  });
+
+  // Celebrate when everything is checked
+  useEffect(() => {
+    if (!allDone || !celebrateRef.current) return;
+    navigator.vibrate?.([60, 40, 120]);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        celebrateRef.current,
+        { opacity: 0, y: 14, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.6)" }
+      );
+    });
+    return () => ctx.revert();
+  }, [allDone, mode]);
 
   // ── Loading state ──
   if (loading && items.length === 0) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <svg width="48" height="48" viewBox="0 0 48 48" className="animate-spin" aria-hidden="true">
-          <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(47, 82, 51, 0.12)" strokeWidth="3" />
-          <circle cx="24" cy="24" r="20" fill="none" stroke="var(--emerald)" strokeWidth="3" strokeDasharray="126" strokeDashoffset="90" strokeLinecap="round" />
-        </svg>
-        <span className="sr-only">Loading checklist…</span>
-      </div>
+      <PageShell
+        backgrounds={BACKGROUNDS}
+        active={mode}
+        eyebrow="Hajj & Umrah"
+        title={t("checklist.title", "Checklist")}
+        panelClass="bg-[#d3d7d3] border-white/40"
+      >
+        <div className="flex items-center justify-center min-h-[30vh]">
+          <svg width="48" height="48" viewBox="0 0 48 48" className="animate-spin" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(79, 111, 82, 0.12)" strokeWidth="3" />
+            <circle cx="24" cy="24" r="20" fill="none" stroke="var(--emerald)" strokeWidth="3" strokeDasharray="126" strokeDashoffset="90" strokeLinecap="round" />
+          </svg>
+          <span className="sr-only">Loading checklist…</span>
+        </div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto py-8 lg:py-12">
-      {/* ── Header ── */}
-      <div className="mb-8 text-center">
-        <h1 className="font-display text-3xl lg:text-4xl font-semibold text-ink leading-tight">
-          {t("checklist.title", "Checklist")}
-        </h1>
-        <p className="text-sm text-ink/50 mt-2 font-mono">
-          {mode === "preparation"
-            ? t("checklist.prepSubtitle", "Pack and prepare before you depart")
-            : t("checklist.ritualSubtitle", "Track your ritual progress step by step")}
-        </p>
-      </div>
-
+    <PageShell
+      backgrounds={BACKGROUNDS}
+      active={mode}
+      eyebrow="Hajj & Umrah"
+      title={t("checklist.title", "Checklist")}
+      subtitle={
+        mode === "preparation"
+          ? t("checklist.prepSubtitle", "Pack and prepare before you depart")
+          : t("checklist.ritualSubtitle", "Track your ritual progress step by step")
+      }
+      panelClass="bg-[#d3d7d3] border-white/40" // solid grey panel: change the colour here
+    >
+    <div>
       {/* ── Mode toggle ── */}
       <div className="mb-6 flex justify-center">
         <SlidingPill
@@ -494,15 +611,47 @@ export default function ChecklistPage() {
             { key: "ritual", label: t("checklist.ritual", "Ritual Progress") },
           ]}
           value={mode}
-          onChange={setMode}
+          onChange={(m) => { setMode(m); setFilter("all"); }}
           className="w-full max-w-xs"
         />
       </div>
 
       {/* ── Progress header ── */}
-      <div className="mb-6 rounded-2xl border border-ink/10 bg-paper p-4 lg:p-5">
+      <div className={`mb-4 rounded-2xl p-4 lg:p-5 ${GLASS}`}>
         <ProgressHeader checkedCount={checkedCount} totalItems={items.length} />
+        <p className="mt-3 text-xs font-semibold text-emerald font-mono">
+          {progressMessage(pctDone, items.length)}
+        </p>
       </div>
+
+      {/* ── Filter chips ── */}
+      {items.length > 0 && (
+        <div className="mb-4">
+          <FilterChips value={filter} onChange={setFilter} counts={counts} />
+        </div>
+      )}
+
+      {/* ── Completion celebration ── */}
+      {allDone && (
+        <div
+          ref={celebrateRef}
+          className="mb-4 rounded-2xl border border-gold/50 bg-gold/15 px-5 py-4 text-center"
+        >
+          <p
+            dir="rtl"
+            lang="ar"
+            className="text-2xl text-[#8a6320]"
+            style={{ fontFamily: "'Amiri', 'Scheherazade New', serif" }}
+          >
+            ما شاء الله
+          </p>
+          <p className="text-sm text-ink/80 mt-1">
+            {mode === "preparation"
+              ? "You're fully prepared. May your journey be easy."
+              : "Every step is complete. May Allah accept your worship."}
+          </p>
+        </div>
+      )}
 
       {/* ── Error ── */}
       {error && (
@@ -519,55 +668,88 @@ export default function ChecklistPage() {
         {items.length === 0 ? (
           <div className="text-center py-16">
             <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-ink/5 flex items-center justify-center">
-              <svg className="w-7 h-7 text-ink/20" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+              <svg className="w-7 h-7 text-ink/25" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
               </svg>
             </div>
-            <p className="text-sm text-ink/40 font-mono">
+            <p className="text-sm text-ink/50 font-mono">
               {t("checklist.empty", "No items yet. Add one below.")}
             </p>
           </div>
         ) : (
           <>
-            {/* Render grouped items */}
+            {/* Render grouped items (collapsible, filtered) */}
             {sortedGroups.map((groupName) => {
               const groupItems = groupedItems[groupName];
-              return groupItems.map((item, idx) => (
-                <ChecklistItem
-                  key={item._id}
-                  item={item}
-                  onToggle={handleToggle}
-                  toggling={toggling === item._id}
-                  showGroup={idx === 0}
-                  groupLabel={groupName}
-                />
-              ));
+              const { done, total } = groupStats(groupItems);
+              const visible = groupItems.filter(passesFilter);
+              if (visible.length === 0) return null;
+              return (
+                <section key={groupName}>
+                  <GroupHeader
+                    label={groupName}
+                    done={done}
+                    total={total}
+                    collapsed={!!collapsed[groupName]}
+                    onToggle={() => toggleGroup(groupName)}
+                  />
+                  {!collapsed[groupName] &&
+                    visible.map((item) => (
+                      <ChecklistItem
+                        key={item._id}
+                        item={item}
+                        onToggle={handleToggle}
+                        toggling={toggling === item._id}
+                      />
+                    ))}
+                </section>
+              );
             })}
 
             {/* Render ungrouped items */}
-            {otherItems.map((item, idx) => (
-              <ChecklistItem
-                key={item._id}
-                item={item}
-                onToggle={handleToggle}
-                toggling={toggling === item._id}
-                showGroup={idx === 0 && sortedGroups.length > 0}
-                groupLabel=""
-              />
-            ))}
+            {otherItems.filter(passesFilter).length > 0 && (
+              <section>
+                {sortedGroups.length > 0 && (
+                  <GroupHeader
+                    label="Other"
+                    done={groupStats(otherItems).done}
+                    total={groupStats(otherItems).total}
+                    collapsed={!!collapsed.__other}
+                    onToggle={() => toggleGroup("__other")}
+                  />
+                )}
+                {!collapsed.__other &&
+                  otherItems.filter(passesFilter).map((item) => (
+                    <ChecklistItem
+                      key={item._id}
+                      item={item}
+                      onToggle={handleToggle}
+                      toggling={toggling === item._id}
+                    />
+                  ))}
+              </section>
+            )}
+
+            {/* Nothing matches the current filter */}
+            {items.filter(passesFilter).length === 0 && (
+              <p className="text-center mx-auto max-w-xs my-6 py-3 px-4 text-sm text-ink/60 font-mono">
+                {filter === "done" ? "Nothing checked off yet." : "All items are done. Ma sha Allah."}
+              </p>
+            )}
           </>
         )}
       </div>
 
       {/* ── Add custom item (Preparation only) ── */}
       {mode === "preparation" && (
-        <div className="rounded-2xl border border-ink/10 bg-sand/30 p-4 lg:p-5">
-          <span className="font-mono text-[11px] uppercase tracking-widest text-ink/35 block mb-3">
+        <div className={`rounded-2xl p-4 lg:p-5 ${GLASS}`}>
+          <span className="font-mono text-[11px] uppercase tracking-widest text-emerald block mb-3">
             {t("checklist.addCustom", "Add Custom Item")}
           </span>
           <AddItemForm onAdd={handleAdd} adding={adding} />
         </div>
       )}
     </div>
+    </PageShell>
   );
 }

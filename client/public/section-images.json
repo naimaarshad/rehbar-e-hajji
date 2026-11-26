@@ -1,7 +1,7 @@
 {
   "hero": {
     "background": "/images/hero-kaaba.jpg",
-    "overlay": "linear-gradient(180deg, rgba(250,248,242,0.80) 0%, rgba(250,248,242,0.55) 50%, rgba(235,227,206,0.88) 100%)"
+    "overlay": "linear-gradient(180deg, rgba(34,45,33,0.62) 0%, rgba(34,45,33,0.38) 45%, rgba(34,45,33,0.85) 100%)"
   },
   "marquee": null,
   "howItWorks": null,

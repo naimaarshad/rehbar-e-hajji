@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import gsap from "gsap";
 import api from "../services/api";
 import useReducedMotion from "../hooks/useReducedMotion";
+import PageShell from "../components/PageShell";
 
 // ═══════════════════════════════════════════════════════════════
 //  Suggested questions
@@ -24,8 +25,8 @@ const SUGGESTED_QUESTIONS = [
 
 function GuidanceNote() {
   return (
-    <div className="rounded-xl border border-emerald/10 bg-emerald/[0.02] px-4 py-3">
-      <p className="text-xs text-ink/45 leading-relaxed">
+    <div className="rounded-xl border border-gold/40 bg-[#E8DBC1] shadow-md px-4 py-3">
+      <p className="text-xs text-ink/70 leading-relaxed">
         This AI assistant provides general guidance based on common
         scholarly traditions. For specific religious rulings (fatwa),
         please consult a qualified scholar. Answers may not reflect
@@ -122,7 +123,7 @@ function TypingIndicator() {
       </div>
 
       {/* Dots container */}
-      <div className="rounded-2xl rounded-tl-none bg-sand px-4 py-3.5">
+      <div className="rounded-2xl rounded-tl-none bg-[#FFFCF5] border border-ink/10 px-4 py-3.5">
         <div className="flex items-center gap-2.5" aria-label="Assistant is typing">
           <RingDot innerRef={dot1Ref} />
           <RingDot innerRef={dot2Ref} />
@@ -234,7 +235,7 @@ function SuggestedChip({ question, onSelect }) {
       onClick={() => onSelect(question)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="rounded-full border border-ink/12 bg-paper px-3.5 py-1.5 text-xs font-medium text-ink/60 hover:text-ink hover:border-ink/25 transition-colors duration-200"
+      className="rounded-full border border-ink/12 bg-[#FFFCF5] px-3.5 py-1.5 text-xs font-medium text-ink/60 hover:text-ink hover:border-ink/25 transition-colors duration-200"
       style={{ willChange: "transform", position: "relative" }}
     >
       {question}
@@ -302,8 +303,8 @@ function ChatBubble({ role, text, usedFallback }) {
           isUser
             ? "bg-emerald text-paper rounded-tr-none font-medium"
             : usedFallback
-              ? "bg-sand text-ink rounded-tl-none border border-gold/25"
-              : "bg-sand text-ink rounded-tl-none"
+              ? "bg-[#FFFCF5] text-ink rounded-tl-none border border-gold/40"
+              : "bg-[#FFFCF5] text-ink rounded-tl-none border border-ink/10"
         }`}
       >
         <p>{text}</p>
@@ -475,19 +476,14 @@ export default function AskPilgrim() {
   );
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-7rem)] w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
-      {/* ── Header ── */}
-      <div className="mb-4">
-        <h1 className="font-display text-3xl lg:text-4xl font-semibold text-ink leading-tight">
-          {t("askPilgrim.title", "Ask a Pilgrim")}
-        </h1>
-        <p className="text-sm text-ink/50 mt-1 font-mono">
-          {t(
-            "askPilgrim.subtitle",
-            "Your personal AI guide for Hajj & Umrah questions"
-          )}
-        </p>
-      </div>
+    <PageShell
+      panel={false}
+      maxWidth="max-w-4xl"
+      eyebrow="AI Guide"
+      title={t("askPilgrim.title", "Ask a Pilgrim")}
+      subtitle={t("askPilgrim.subtitle", "Your personal AI guide for Hajj & Umrah questions")}
+    >
+    <div className="flex flex-col min-h-[60vh] w-full">
 
       {/* ── Guidance note (static, no animation) ── */}
       <div className="mb-4">
@@ -495,7 +491,7 @@ export default function AskPilgrim() {
       </div>
 
       {/* ── Chat panel ── */}
-      <div className="flex-1 min-h-[480px] rounded-2xl border border-ink/10 bg-paper flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-[480px] rounded-2xl border border-gold/40 bg-[#E8DBC1] shadow-[0_20px_60px_rgba(0,0,0,.35)] flex flex-col overflow-hidden">
         {/* Message list */}
         <div
           ref={listRef}
@@ -542,7 +538,7 @@ export default function AskPilgrim() {
                   "Ask about Hajj, Umrah, Ihram rules, duas…"
                 )}
                 rows={1}
-                className="w-full rounded-xl border border-ink/12 bg-paper px-4 py-3 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all duration-200 resize-none"
+                className="w-full rounded-xl border border-ink/12 bg-[#FFFCF5] px-4 py-3 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all duration-200 resize-none"
                 style={{ minHeight: "44px", maxHeight: "120px" }}
                 onInput={(e) => {
                   e.target.style.height = "auto";
@@ -578,5 +574,6 @@ export default function AskPilgrim() {
         </div>
       </div>
     </div>
+    </PageShell>
   );
 }

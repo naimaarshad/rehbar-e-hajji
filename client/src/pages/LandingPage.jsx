@@ -34,26 +34,18 @@ export default function LandingPage() {
   }, [location.pathname]);
 
   return (
-    <article className="bg-sand -mx-4 px-0">
+    <article className="bg-paper -mx-4 px-0">
       <HeroSection />
 
-      {/* Section divider */}
-      <div className="h-12 bg-gradient-to-b from-sand to-paper" />
 
       <MarqueeSection />
 
-      {/* Section divider */}
-      <div className="h-12 bg-gradient-to-b from-emerald/5 via-paper to-transparent" />
 
       <HowItWorksSection />
 
-      {/* Section divider */}
-      <div className="h-12 bg-gradient-to-b from-sand to-paper" />
 
       <FeaturesSection />
 
-      {/* Section divider */}
-      <div className="h-12 bg-gradient-to-b from-paper to-sand" />
 
       <TrustSection />
 

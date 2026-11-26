@@ -24,7 +24,7 @@ export default function AdminProtectedRoute({ children }) {
           <circle
             cx="24" cy="24" r="20"
             fill="none"
-            stroke="rgba(47, 82, 51, 0.12)"
+            stroke="rgba(79, 111, 82, 0.12)"
             strokeWidth="3"
           />
           <circle

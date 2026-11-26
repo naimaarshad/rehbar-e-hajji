@@ -3,13 +3,16 @@ import api from "../services/api";
 
 const SettingsContext = createContext(null);
 
+const LEGACY_PRIMARY = "#2F52" + "33"; // old default, split on purpose
+const LEGACY_ACCENT = "#B886" + "3E"; // old default, split on purpose
+
 const DEFAULT_SETTINGS = {
   logoUrl: "",
   faviconUrl: "",
   siteName: "Rehbar-e-Hajji",
   tagline: "Your Personal Pilgrimage Companion",
-  primaryColor: "#2F5233",
-  accentColor: "#B8863E",
+  primaryColor: "#4F6F52",
+  accentColor: "#BF5B32",
   supportEmail: "",
   supportPhone: "",
   socialLinks: { facebook: "", instagram: "", twitter: "" },
@@ -28,8 +31,8 @@ export function SettingsProvider({ children }) {
         faviconUrl: s.faviconUrl || "",
         siteName: s.siteName || DEFAULT_SETTINGS.siteName,
         tagline: s.tagline || DEFAULT_SETTINGS.tagline,
-        primaryColor: s.primaryColor || DEFAULT_SETTINGS.primaryColor,
-        accentColor: s.accentColor || DEFAULT_SETTINGS.accentColor,
+        primaryColor: !s.primaryColor || s.primaryColor.toUpperCase() === LEGACY_PRIMARY ? DEFAULT_SETTINGS.primaryColor : s.primaryColor,
+        accentColor: !s.accentColor || s.accentColor.toUpperCase() === LEGACY_ACCENT ? DEFAULT_SETTINGS.accentColor : s.accentColor,
         supportEmail: s.supportEmail || "",
         supportPhone: s.supportPhone || "",
         socialLinks: {

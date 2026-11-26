@@ -299,7 +299,7 @@ export default function SitePreloader({ children }) {
     <div
       ref={containerRef}
       className="fixed inset-0 z-[9999] overflow-hidden"
-      style={{ backgroundColor: "var(--paper, #FAF8F2)" }}
+      style={{ backgroundColor: "var(--paper, #EADFC9)" }}
     >
       {/* ── Counter + progress bar (z-20, above panels) ── */}
       <div
@@ -320,7 +320,7 @@ export default function SitePreloader({ children }) {
             fontVariationSettings: "'opsz' 72",
             lineHeight: 0.9,
             letterSpacing: "-0.04em",
-            color: "var(--ink, #16241C)",
+            color: "var(--ink, #2A3528)",
             willChange: "filter, transform, opacity",
           }}
         >
@@ -339,7 +339,7 @@ export default function SitePreloader({ children }) {
             width: "clamp(120px, 30vw, 280px)",
             height: 2,
             borderRadius: 1,
-            backgroundColor: "rgba(22, 36, 28, 0.08)",
+            backgroundColor: "rgba(42, 53, 40, 0.08)",
           }}
         >
           <div
@@ -347,7 +347,7 @@ export default function SitePreloader({ children }) {
             style={{
               width: "100%",
               height: "100%",
-              backgroundColor: "var(--emerald, #2F5233)",
+              backgroundColor: "var(--emerald, #4F6F52)",
               borderRadius: 1,
               transformOrigin: "left center",
               transform: "scaleX(0)",
@@ -361,7 +361,7 @@ export default function SitePreloader({ children }) {
           className="typo-eyebrow mt-16"
           aria-hidden="true"
           style={{
-            color: "rgba(22, 36, 28, 0.25)",
+            color: "rgba(42, 53, 40, 0.25)",
             fontSize: "0.6875rem",
           }}
         >
@@ -375,7 +375,7 @@ export default function SitePreloader({ children }) {
         className="absolute top-0 left-0 z-10 h-full"
         style={{
           width: "50vw",
-          backgroundColor: "var(--paper, #FAF8F2)",
+          backgroundColor: "var(--paper, #EADFC9)",
           willChange: "transform",
         }}
       />
@@ -384,7 +384,7 @@ export default function SitePreloader({ children }) {
         className="absolute top-0 right-0 z-10 h-full"
         style={{
           width: "50vw",
-          backgroundColor: "var(--paper, #FAF8F2)",
+          backgroundColor: "var(--paper, #EADFC9)",
           willChange: "transform",
         }}
       />

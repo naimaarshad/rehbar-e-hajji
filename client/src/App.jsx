@@ -143,7 +143,7 @@ export function Navbar() {
             <Link
               key={link.to}
               to={link.to}
-              className="px-2.5 py-2 rounded hover:bg-emerald/10 hover:text-emerald transition-colors"
+              className="px-2.5 py-2 rounded hover:bg-gold/10 hover:text-gold transition-colors"
             >
               {link.label}
             </Link>
@@ -162,7 +162,7 @@ export function Navbar() {
           <div className="relative" ref={langRef}>
             <button
               onClick={() => setLangOpen((o) => !o)}
-              className="inline-flex items-center gap-1 px-2.5 py-2 rounded hover:bg-emerald/10 hover:text-emerald text-xs transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded hover:bg-gold/10 hover:text-gold text-xs transition-colors"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -173,14 +173,14 @@ export function Navbar() {
               </svg>
             </button>
             {langOpen && (
-              <div className="absolute end-0 mt-1 w-36 rounded-xl bg-paper border border-ink/15 shadow-xl py-1 z-50">
+              <div className="absolute end-0 mt-1 w-36 rounded-xl bg-paper text-ink border border-ink/15 shadow-xl py-1 z-50">
                 {LANGUAGES.map((lang) => (
                   <button
                     key={lang.code}
                     onClick={() => handleLanguageChange(lang.code)}
                     className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
                       lang.code === i18n.language
-                        ? "text-emerald font-semibold bg-emerald/10"
+                        ? "text-gold font-semibold bg-gold/10"
                         : "text-ink/60 hover:text-ink hover:bg-ink/5"
                     }`}
                   >
@@ -197,7 +197,7 @@ export function Navbar() {
           <div className="relative">
             <button
               onClick={() => setLangOpen((o) => !o)}
-              className="p-2 rounded hover:bg-emerald/10 hover:text-emerald transition-colors"
+              className="p-2 rounded hover:bg-gold/10 hover:text-gold transition-colors"
               aria-label={t("nav.language")}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -205,14 +205,14 @@ export function Navbar() {
               </svg>
             </button>
             {langOpen && (
-              <div className="absolute end-0 mt-1 w-32 rounded-xl bg-paper border border-ink/15 shadow-xl py-1 z-50">
+              <div className="absolute end-0 mt-1 w-32 rounded-xl bg-paper text-ink border border-ink/15 shadow-xl py-1 z-50">
                 {LANGUAGES.map((lang) => (
                   <button
                     key={lang.code}
                     onClick={() => handleLanguageChange(lang.code)}
                     className={`w-full text-left px-3 py-2 text-sm transition-colors ${
                       lang.code === i18n.language
-                        ? "text-emerald font-semibold bg-emerald/10"
+                        ? "text-gold font-semibold bg-gold/10"
                         : "text-ink/60 hover:text-ink hover:bg-ink/5"
                     }`}
                   >
@@ -225,7 +225,7 @@ export function Navbar() {
 
           <button
             onClick={() => setMenuOpen((o) => !o)}
-            className="p-2 rounded hover:bg-emerald/10 hover:text-emerald transition-colors"
+            className="p-2 rounded hover:bg-gold/10 hover:text-gold transition-colors"
             aria-label="Toggle navigation menu"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -244,7 +244,7 @@ export function Navbar() {
                   <Link
                     key={link.to}
                     to={link.to}
-                    className="px-3 py-3 rounded hover:bg-emerald/10 hover:text-emerald transition-colors text-sm"
+                    className="px-3 py-3 rounded hover:bg-gold/10 hover:text-gold transition-colors text-sm"
                   >
                     {link.label}
                   </Link>

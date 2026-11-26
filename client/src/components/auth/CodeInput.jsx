@@ -116,8 +116,8 @@ export default function CodeInput({ value = "", onChange, disabled, autoFocus })
             className="w-11 h-12 sm:w-12 sm:h-14 rounded-lg text-center text-xl font-mono font-bold text-ink bg-white border-2 transition-colors outline-none"
             style={{
               borderColor: digit
-                ? "var(--emerald, #2F5233)"
-                : "rgba(22, 36, 28, 0.12)",
+                ? "var(--emerald, #4F6F52)"
+                : "rgba(42, 53, 40, 0.12)",
               willChange: "transform",
             }}
             onFocus={(e) => {

@@ -132,7 +132,7 @@ export default function FeaturesSection() {
     gsap.to(card, {
       y: -6,
       scale: 1.02,
-      boxShadow: "0 12px 40px rgba(47, 82, 51, 0.12)",
+      boxShadow: "0 16px 44px rgba(47, 62, 46, 0.16)",
       duration: 0.35,
       ease: "power3.out",
     });
@@ -143,20 +143,20 @@ export default function FeaturesSection() {
     gsap.to(card, {
       y: 0,
       scale: 1,
-      boxShadow: "0 2px 8px rgba(22, 36, 28, 0.04)",
+      boxShadow: "0 2px 10px rgba(47, 62, 46, 0.07)",
       duration: 0.4,
       ease: "power3.out",
     });
   };
 
   return (
-    <section ref={sectionRef} className="relative py-24 lg:py-32 bg-paper overflow-hidden">
+    <section ref={sectionRef} className="relative py-24 lg:py-32 section-sand overflow-hidden">
       {/* Top decorative gold accent bar */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* Floating decorative dots (left) */}
       <div className="absolute top-20 left-8 hidden lg:block pointer-events-none opacity-[0.07]">
-        <svg width="80" height="160" viewBox="0 0 80 160" fill="#2F5233">
+        <svg width="80" height="160" viewBox="0 0 80 160" fill="#BF5B32">
           <circle cx="8" cy="8" r="3" />
           <circle cx="60" cy="40" r="2" />
           <circle cx="20" cy="90" r="4" />
@@ -167,7 +167,7 @@ export default function FeaturesSection() {
 
       {/* Floating decorative dots (right) */}
       <div className="absolute bottom-20 right-8 hidden lg:block pointer-events-none opacity-[0.07]">
-        <svg width="80" height="160" viewBox="0 0 80 160" fill="#B8863E">
+        <svg width="80" height="160" viewBox="0 0 80 160" fill="#BF5B32">
           <circle cx="40" cy="10" r="3" />
           <circle cx="10" cy="50" r="2" />
           <circle cx="60" cy="100" r="4" />
@@ -187,7 +187,7 @@ export default function FeaturesSection() {
             mode="words"
             stagger={0.04}
             duration={0.6}
-            className="typo-heading text-ink mt-3 mb-4"
+            className="typo-heading text-forest mt-3 mb-4"
           >
             {t("landing.featuresTitle", "Built for the journey")}
           </RevealText>
@@ -196,7 +196,7 @@ export default function FeaturesSection() {
             mode="words"
             stagger={0.03}
             duration={0.5}
-            className="typo-body text-ink/60 max-w-xl mx-auto"
+            className="typo-body !text-ink/70 max-w-xl mx-auto"
           >
             {t(
               "landing.featuresSub",
@@ -211,24 +211,24 @@ export default function FeaturesSection() {
             <div
               key={feat.key}
               ref={(el) => { cardsRef.current[i] = el; }}
-              className="card-sand rounded-xl p-6 h-full cursor-default transition-colors"
+              className="card-ivory rounded-2xl p-7 h-full cursor-default transition-colors"
               style={{
-                boxShadow: "0 2px 8px rgba(22, 36, 28, 0.04)",
+                boxShadow: "0 2px 10px rgba(47, 62, 46, 0.07)",
                 willChange: "transform, opacity, box-shadow",
               }}
               onMouseEnter={(e) => handleMouseEnter(e.currentTarget)}
               onMouseLeave={(e) => handleMouseLeave(e.currentTarget)}
             >
               {/* Icon */}
-              <div className="w-10 h-10 rounded-full bg-emerald/10 flex items-center justify-center text-emerald mb-4">
+              <div className="w-12 h-12 rounded-full bg-gold/10 ring-1 ring-gold/30 flex items-center justify-center text-gold mb-5">
                 {feat.icon}
               </div>
               {/* Title */}
-              <h3 className="font-display text-lg font-semibold text-ink mb-2">
+              <h3 className="font-display text-xl font-semibold text-forest mb-2">
                 {t(feat.titleKey, feat.defaultTitle)}
               </h3>
               {/* Description */}
-              <p className="text-sm text-ink/60 leading-relaxed">
+              <p className="text-sm text-ink/70 leading-relaxed">
                 {t(feat.descKey, feat.defaultDesc)}
               </p>
             </div>

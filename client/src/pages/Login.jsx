@@ -105,7 +105,7 @@ export default function Login() {
         {/* Decorative arc */}
         <div className="flex justify-center mt-6 opacity-30">
           <svg width="120" height="12" viewBox="0 0 120 12" fill="none">
-            <path d="M10 6.5C30 11 50 11 60 6.5C70 2 90 2 110 6.5" stroke="#C99A4B" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M10 6.5C30 11 50 11 60 6.5C70 2 90 2 110 6.5" stroke="#D98A63" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </div>
       </div>

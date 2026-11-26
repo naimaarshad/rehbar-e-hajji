@@ -6,8 +6,8 @@ const siteSettingsSchema = new mongoose.Schema(
     faviconUrl: { type: String, default: "" },
     siteName: { type: String, default: "Rehbar-e-Hajji" },
     tagline: { type: String, default: "Your Personal Pilgrimage Companion" },
-    primaryColor: { type: String, default: "#2F5233" },
-    accentColor: { type: String, default: "#B8863E" },
+    primaryColor: { type: String, default: "#4F6F52" },
+    accentColor: { type: String, default: "#BF5B32" },
     supportEmail: { type: String, default: "" },
     supportPhone: { type: String, default: "" },
     socialLinks: {

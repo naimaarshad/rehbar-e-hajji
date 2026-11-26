@@ -19,13 +19,13 @@ import api from "../../services/api";
 
 // ── Design tokens ──
 const COLORS = {
-  emerald: "#2F5233",
-  gold: "#B8863E",
-  sand: "#EBE3CE",
-  ink: "#16241C",
-  emeraldLight: "rgba(47, 82, 51, 0.12)",
-  goldLight: "rgba(184, 134, 62, 0.12)",
-  emeraldFaded: "rgba(47, 82, 51, 0.06)",
+  emerald: "#4F6F52",
+  gold: "#BF5B32",
+  sand: "#E5DCC3",
+  ink: "#2A3528",
+  emeraldLight: "rgba(79, 111, 82, 0.12)",
+  goldLight: "rgba(191, 91, 50, 0.12)",
+  emeraldFaded: "rgba(79, 111, 82, 0.06)",
 };
 
 // ── Helpers ──
@@ -353,13 +353,13 @@ export default function AdminDashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke={COLORS.emeraldFaded} />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(22,36,28,0.4)" }}
+                    tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(42, 53, 40,0.4)" }}
                     tickLine={false}
-                    axisLine={{ stroke: "rgba(22,36,28,0.08)" }}
+                    axisLine={{ stroke: "rgba(42, 53, 40,0.08)" }}
                     interval="preserveStartEnd"
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(22,36,28,0.4)" }}
+                    tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(42, 53, 40,0.4)" }}
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}
@@ -393,12 +393,12 @@ export default function AdminDashboard() {
                     <CartesianGrid strokeDasharray="3 3" stroke={COLORS.emeraldFaded} />
                     <XAxis
                       dataKey="ritualType"
-                      tick={{ fontSize: 11, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(22,36,28,0.4)", textTransform: "capitalize" }}
+                      tick={{ fontSize: 11, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(42, 53, 40,0.4)", textTransform: "capitalize" }}
                       tickLine={false}
-                      axisLine={{ stroke: "rgba(22,36,28,0.08)" }}
+                      axisLine={{ stroke: "rgba(42, 53, 40,0.08)" }}
                     />
                     <YAxis
-                      tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(22,36,28,0.4)" }}
+                      tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(42, 53, 40,0.4)" }}
                       tickLine={false}
                       axisLine={false}
                       allowDecimals={false}
@@ -495,13 +495,13 @@ export default function AdminDashboard() {
                     <CartesianGrid strokeDasharray="3 3" stroke={COLORS.emeraldFaded} />
                     <XAxis
                       dataKey="date"
-                      tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(22,36,28,0.4)" }}
+                      tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(42, 53, 40,0.4)" }}
                       tickLine={false}
-                      axisLine={{ stroke: "rgba(22,36,28,0.08)" }}
+                      axisLine={{ stroke: "rgba(42, 53, 40,0.08)" }}
                       interval="preserveStartEnd"
                     />
                     <YAxis
-                      tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(22,36,28,0.4)" }}
+                      tick={{ fontSize: 10, fontFamily: "IBM Plex Mono, monospace", fill: "rgba(42, 53, 40,0.4)" }}
                       tickLine={false}
                       axisLine={false}
                       allowDecimals={false}

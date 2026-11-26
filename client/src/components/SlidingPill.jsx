@@ -13,6 +13,7 @@ import useReducedMotion from "../hooks/useReducedMotion";
  *  - onChange  {(key:string) => void}                — called on selection
  *  - className {string}                              — wrapper classes
  *  - size      {"sm" | "md"}                         — control size
+ *  - variant   {"light" | "dark"}                    — "dark" is for photo backgrounds
  */
 export default function SlidingPill({
   options,
@@ -20,12 +21,14 @@ export default function SlidingPill({
   onChange,
   className = "",
   size = "md",
+  variant = "light",
 }) {
   const sliderRef = useRef(null);
   const trackRef = useRef(null);
   const prefersReduced = useReducedMotion();
 
   const sizeClasses = size === "sm" ? "p-0.5" : "p-1";
+  const dark = variant === "dark";
 
   useEffect(() => {
     if (!sliderRef.current || !trackRef.current) return;
@@ -58,12 +61,18 @@ export default function SlidingPill({
   return (
     <div
       ref={trackRef}
-      className={`relative flex rounded-xl bg-sand/60 border border-ink/8 ${sizeClasses} ${className}`}
+      className={`relative flex rounded-xl ${
+        dark
+          ? "bg-white/10 border border-white/20 backdrop-blur-md"
+          : "bg-sand/60 border border-ink/8"
+      } ${sizeClasses} ${className}`}
     >
       {/* Animated slider pill */}
       <div
         ref={sliderRef}
-        className="absolute top-0.5 bottom-0.5 rounded-lg bg-paper shadow-sm border border-ink/5"
+        className={`absolute top-0.5 bottom-0.5 rounded-lg shadow-sm border ${
+          dark ? "bg-gold border-gold/60" : "bg-paper border-ink/5"
+        }`}
         style={{ willChange: "transform, width" }}
         aria-hidden="true"
       />
@@ -78,8 +87,8 @@ export default function SlidingPill({
             onClick={() => onChange(opt.key)}
             className={`relative z-10 flex-1 py-2 text-sm font-semibold rounded-lg transition-colors duration-200 ${
               isActive
-                ? "text-emerald"
-                : "text-ink/40 hover:text-ink/60"
+                ? dark ? "text-ink" : "text-emerald"
+                : dark ? "text-white/70 hover:text-white" : "text-ink/40 hover:text-ink/60"
             }`}
             aria-pressed={isActive}
           >

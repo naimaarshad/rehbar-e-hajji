@@ -53,7 +53,7 @@ export default function ArcRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(47, 82, 51, 0.12)"
+          stroke="rgba(79, 111, 82, 0.12)"
           strokeWidth={strokeWidth}
         />
         {/* Foreground arc */}

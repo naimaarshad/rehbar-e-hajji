@@ -5,12 +5,16 @@ import { useTranslation } from "react-i18next";
 import gsap from "gsap";
 import api from "../services/api";
 import useReducedMotion from "../hooks/useReducedMotion";
+import PageShell from "../components/PageShell";
 
 // ═══════════════════════════════════════════════════════════════
 //  Constants
 // ═══════════════════════════════════════════════════════════════
 
 const STORAGE_KEY = "emergency_contacts_cache";
+
+// Change the photo here (blur: px, pos: CSS background-position)
+const BG = { default: { src: "/images/kaaba-tawaf.jpg", blur: 0, pos: "center 35%" } };
 
 // The nationwide Red Crescent ambulance number — always shown at the top
 const CRITICAL_PHONE = "997";
@@ -49,7 +53,7 @@ const CATEGORY_META = {
 
 function CriticalBanner() {
   return (
-    <div className="sticky top-0 z-20 -mx-4 px-4 pt-4 pb-3 bg-gradient-to-b from-paper via-paper/95 to-transparent">
+    <div className="sticky top-0 z-20 -mx-4 px-4 pt-4 pb-3 bg-gradient-to-b from-[#FFFCF5] via-[#FFFCF5]/95 to-transparent">
       <a
         href={`tel:${CRITICAL_PHONE}`}
         className="flex items-center gap-4 rounded-2xl border-2 border-clay-alert/40 bg-clay-alert/[0.04] p-4 hover:bg-clay-alert/[0.08] hover:border-clay-alert/60 transition-all duration-200 group"
@@ -97,7 +101,7 @@ function ContactRow({ contact }) {
       className={`flex items-center gap-4 rounded-xl p-4 transition-all duration-200 border ${
         isCritical
           ? "border-clay-alert/20 bg-clay-alert/[0.02] hover:border-clay-alert/40"
-          : "border-ink/8 bg-paper hover:border-ink/20"
+          : "border-ink/10 bg-white shadow-sm hover:border-emerald/40"
       }`}
       aria-label={`Call ${contact.name}: ${contact.phoneNumber}`}
     >
@@ -251,7 +255,7 @@ export default function EmergencyContacts() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <svg width="40" height="40" viewBox="0 0 40 40" className="animate-spin" aria-hidden="true">
-          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(47, 82, 51, 0.1)" strokeWidth="3" />
+          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(79, 111, 82, 0.1)" strokeWidth="3" />
           <circle cx="20" cy="20" r="16" fill="none" stroke="var(--emerald)" strokeWidth="3" strokeDasharray="100" strokeDashoffset="70" strokeLinecap="round" />
         </svg>
         <span className="sr-only">Loading emergency contacts…</span>
@@ -260,16 +264,14 @@ export default function EmergencyContacts() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto py-8 lg:py-12" ref={contentRef}>
-      {/* ── Header ── */}
-      <div className="mb-6">
-        <h1 className="font-display text-3xl lg:text-4xl font-semibold text-ink leading-tight">
-          {t("emergency.title", "Emergency Contacts")}
-        </h1>
-        <p className="text-sm text-ink/50 mt-1 font-mono">
-          {t("emergency.subtitle", "Important numbers for your pilgrimage — tap to call")}
-        </p>
-      </div>
+    <PageShell
+      backgrounds={BG}
+      panelClass="bg-[#d3d7d3]/95 border-white/40" // greyish panel: change the colour here
+      eyebrow="Help · 24/7"
+      title={t("emergency.title", "Emergency Contacts")}
+      subtitle={t("emergency.subtitle", "Important numbers for your pilgrimage — tap to call")}
+    >
+    <div ref={contentRef}>
 
       {/* ── Offline cache note ── */}
       {usingCache && (
@@ -322,7 +324,7 @@ export default function EmergencyContacts() {
           <button
             onClick={fetchContacts}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-paper px-5 py-2.5 text-sm font-medium text-ink/50 hover:text-ink hover:border-ink/30 transition-all duration-200 disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white px-5 py-2.5 text-sm font-medium text-ink/50 hover:text-ink hover:border-ink/30 transition-all duration-200 disabled:opacity-40"
           >
             <svg
               className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
@@ -352,5 +354,6 @@ export default function EmergencyContacts() {
         </p>
       </div>
     </div>
+    </PageShell>
   );
 }

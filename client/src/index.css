@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap");
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════
@@ -10,20 +11,27 @@
 
 @theme {
   /* ── Core Palette ── */
-  --color-paper:      #FAF8F2;
-  --color-ink:        #16241C;
-  --color-emerald:    #2F5233;
-  --color-gold:       #B8863E;
-  --color-sand:       #EBE3CE;
-  --color-clay-alert: #A64B39;
+  --color-paper:      #F6EFE2;
+  --color-ink:        #2A3528;
+  --color-emerald:    #4F6F52;
+  --color-gold:       #BF5B32;
+  --color-sand:       #E5DCC3;
+  --color-clay-alert: #B42318;
+  --color-stone:      #6B7568;
+
+  /* ── Dark surfaces (night-emerald) ── */
+  --color-night:      #222D21;
+  --color-forest:     #2F3E2E;
+  --color-pine:       #3E5640;
+  --color-gold-soft:  #E9A581;
 
   /* ── Semantic aliases (usage intent) ── */
   --color-surface:    var(--color-paper);
   --color-text:       var(--color-ink);
   --color-accent:     var(--color-emerald);
   --color-highlight:  var(--color-gold);
-  --color-muted:      rgba(22, 36, 28, 0.6);
-  --color-border:     rgba(22, 36, 28, 0.1);
+  --color-muted:      rgba(42, 53, 40, 0.62);
+  --color-border:     rgba(42, 53, 40, 0.1);
 
   /* ── Typography ── */
   --font-display: "Fraunces", serif;
@@ -34,12 +42,16 @@
 /* ── CSS Custom Properties (for vanilla JS / non-Tailwind use) ── */
 
 :root {
-  --paper:      #FAF8F2;
-  --ink:        #16241C;
-  --emerald:    #2F5233;
-  --gold:       #B8863E;
-  --sand:       #EBE3CE;
-  --clay-alert: #A64B39;
+  --paper:      #F6EFE2;
+  --ink:        #2A3528;
+  --emerald:    #4F6F52;
+  --gold:       #BF5B32;
+  --sand:       #E5DCC3;
+  --clay-alert: #B42318;
+  --night:      #222D21;
+  --forest:     #2F3E2E;
+  --pine:       #3E5640;
+  --gold-soft:  #E9A581;
 
   --font-display: "Fraunces", serif;
   --font-body:    "Inter", sans-serif;
@@ -75,7 +87,7 @@ body {
 }
 
 ::selection {
-  background: rgba(47, 82, 51, 0.18);
+  background: rgba(79, 111, 82, 0.18);
   color: var(--ink);
 }
 
@@ -96,11 +108,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(22, 36, 28, 0.15);
+  background: rgba(42, 53, 40, 0.15);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(22, 36, 28, 0.25);
+  background: rgba(42, 53, 40, 0.25);
 }
 
 /* ── Typographic scale utility classes ── */
@@ -148,19 +160,19 @@ body {
 /* ── Shared UI patterns ── */
 
 .surface-sand {
-  background-color: var(--sand);
-  border: 1px solid rgba(22, 36, 28, 0.06);
+  background-color: #E8DBC1;
+  border: 1px solid rgba(42, 53, 40, 0.06);
 }
 
 .surface-glass {
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(232, 219, 193, 0.88);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(22, 36, 28, 0.06);
+  border: 1px solid rgba(42, 53, 40, 0.06);
 }
 
 .surface-glass:hover {
-  background: rgba(255, 255, 255, 0.8);
-  border-color: rgba(47, 82, 51, 0.15);
+  background: rgba(238, 227, 203, 0.96);
+  border-color: rgba(79, 111, 82, 0.15);
 }
 
 /* ── Button base (emerald primary) ── */
@@ -171,7 +183,7 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  background: var(--emerald);
+  background: linear-gradient(135deg, #5C7F5F 0%, #4F6F52 100%);
   color: #fff;
   padding: 0.625rem 1.5rem;
   font-size: 0.9375rem;
@@ -184,9 +196,9 @@ body {
 }
 
 .btn-primary:hover {
-  background: #3d6b42;
+  background: linear-gradient(135deg, #66896A 0%, #587A5B 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 20px rgba(47, 82, 51, 0.25);
+  box-shadow: 0 6px 24px rgba(79, 111, 82, 0.35);
 }
 
 .btn-primary:disabled {
@@ -210,7 +222,7 @@ body {
   font-size: 0.9375rem;
   font-weight: 500;
   font-family: var(--font-body);
-  border: 1px solid rgba(22, 36, 28, 0.15);
+  border: 1px solid rgba(42, 53, 40, 0.15);
   transition: all 0.25s ease;
   cursor: pointer;
   line-height: 1.4;
@@ -218,7 +230,7 @@ body {
 
 .btn-secondary:hover {
   border-color: var(--gold);
-  background: rgba(184, 134, 62, 0.08);
+  background: rgba(191, 91, 50, 0.08);
   transform: translateY(-1px);
 }
 
@@ -233,7 +245,7 @@ body {
 .input-base {
   width: 100%;
   border-radius: 0.75rem;
-  border: 1px solid rgba(22, 36, 28, 0.15);
+  border: 1px solid rgba(42, 53, 40, 0.15);
   background: #fff;
   color: var(--ink);
   padding: 0.625rem 1rem;
@@ -244,20 +256,20 @@ body {
 }
 
 .input-base::placeholder {
-  color: rgba(22, 36, 28, 0.4);
+  color: rgba(42, 53, 40, 0.4);
 }
 
 .input-base:focus {
   border-color: var(--emerald);
-  box-shadow: 0 0 0 3px rgba(47, 82, 51, 0.12);
+  box-shadow: 0 0 0 3px rgba(79, 111, 82, 0.12);
 }
 
 /* ── Card base (sand) ── */
 
 .card-sand {
-  background: var(--sand);
+  background: #E8DBC1;
   border-radius: 1rem;
-  border: 1px solid rgba(22, 36, 28, 0.06);
+  border: 1px solid rgba(42, 53, 40, 0.06);
 }
 
 /* ── Touch targets (a11y) ── */
@@ -315,6 +327,99 @@ label {
 
 .animate-slideInRight {
   animation: slideInRight 0.3s ease-out both;
+}
+
+/* ── Desert sage helpers (terracotta accent) ── */
+
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #CF6C41 0%, #BF5B32 55%, #A94B25 100%);
+  color: #fff;
+  padding: 0.625rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-family: var(--font-body);
+  border: none;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 20px rgba(191, 91, 50, 0.3);
+}
+
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 34px rgba(191, 91, 50, 0.45);
+}
+
+.btn-ghost-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background: rgba(246, 239, 226, 0.08);
+  color: #F6EFE2;
+  padding: 0.625rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border: 1px solid rgba(246, 239, 226, 0.45);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-ghost-light:hover {
+  background: rgba(246, 239, 226, 0.18);
+  border-color: #F6EFE2;
+}
+
+.card-ivory {
+  background: #FFFCF5;
+  border: 1px solid rgba(47, 62, 46, 0.12);
+  box-shadow: 0 2px 10px rgba(47, 62, 46, 0.07);
+  color: var(--ink);
+}
+
+.card-ivory:hover {
+  border-color: rgba(191, 91, 50, 0.5);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(90deg, #F6C7A8, #E9A581);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Arabic display (ayat, calligraphy) ── */
+
+.font-arabic {
+  font-family: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", "Segoe UI", serif;
+  line-height: 1.6;
+}
+
+/* ── Section backgrounds with a faint geometric star pattern ── */
+
+.section-ivory {
+  background-color: #F6EFE2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%234F6F52' stroke-opacity='0.12' stroke-width='1'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+.section-sand {
+  background-color: #E5DCC3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%234F6F52' stroke-opacity='0.13' stroke-width='1'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+.section-sage {
+  background-color: #4F6F52;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23F6EFE2' stroke-opacity='0.14' stroke-width='1'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
 }
 
 /* ── Reduced-motion kill switch ── */

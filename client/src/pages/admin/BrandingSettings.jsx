@@ -188,7 +188,7 @@ export default function AdminBranding() {
                 <input value={form.primaryColor}
                   onChange={(e) => setField("primaryColor", e.target.value)}
                   className="flex-1 rounded-lg border border-ink/15 bg-paper px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all"
-                  placeholder="#2F5233" />
+                  placeholder="#4F6F52" />
               </div>
               <ColorSwatch color={form.primaryColor} />
             </div>
@@ -201,7 +201,7 @@ export default function AdminBranding() {
                 <input value={form.accentColor}
                   onChange={(e) => setField("accentColor", e.target.value)}
                   className="flex-1 rounded-lg border border-ink/15 bg-paper px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all"
-                  placeholder="#B8863E" />
+                  placeholder="#BF5B32" />
               </div>
               <ColorSwatch color={form.accentColor} />
             </div>

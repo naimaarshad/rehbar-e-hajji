@@ -82,7 +82,7 @@ export default function CustomCursor() {
         });
         gsap.to(ring, {
           scale: 1.8,
-          borderColor: "var(--gold, #B8863E)",
+          borderColor: "var(--gold, #BF5B32)",
           duration: 0.35,
           ease: "power3.out",
         });
@@ -107,7 +107,7 @@ export default function CustomCursor() {
         });
         gsap.to(ring, {
           scale: 1,
-          borderColor: "var(--emerald, #2F5233)",
+          borderColor: "var(--emerald, #4F6F52)",
           duration: 0.35,
           ease: "power3.out",
         });
@@ -141,7 +141,7 @@ export default function CustomCursor() {
           width: 8,
           height: 8,
           borderRadius: "50%",
-          backgroundColor: "var(--ink, #16241C)",
+          backgroundColor: "var(--ink, #2A3528)",
           pointerEvents: "none",
           zIndex: 99999,
           transform: "translate(0, 0)",
@@ -159,7 +159,7 @@ export default function CustomCursor() {
           width: 32,
           height: 32,
           borderRadius: "50%",
-          border: "1.5px solid var(--emerald, #2F5233)",
+          border: "1.5px solid var(--emerald, #4F6F52)",
           pointerEvents: "none",
           zIndex: 99998,
           transform: "translate(0, 0)",

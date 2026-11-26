@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import gsap from "gsap";
@@ -8,7 +8,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import api from "../services/api";
 import { Parallax, RevealText } from "../components/animations";
 import useReducedMotion from "../hooks/useReducedMotion";
-import { getRitualImage } from "../utils/ritualImages";
+import { getRitualImage, assignRitualImages } from "../utils/ritualImages";
+import PageShell from "../components/PageShell";
+
+// Background photo per guide. Change the file names here (blur: px, pos: CSS background-position)
+const GUIDE_BG = {
+  hajj:  { src: "/images/arafat-sunset.jpg",      blur: 1.5, pos: "center 60%" }, // Arafat at sunset
+  umrah: { src: "/images/makkah-clock-tower.jpg", blur: 0,   pos: "center 35%" }, // Makkah skyline
+};
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -46,7 +53,7 @@ function TimelineSVG({ steps, activeIndex, progress }) {
       <line
         x1="20" y1={padding}
         x2="20" y2={svgHeight - padding}
-        stroke="rgba(47, 82, 51, 0.1)"
+        stroke="rgba(79, 111, 82, 0.1)"
         strokeWidth="1.5"
         strokeLinecap="round"
       />
@@ -56,7 +63,7 @@ function TimelineSVG({ steps, activeIndex, progress }) {
         ref={lineRef}
         x1="20" y1={padding}
         x2="20" y2={svgHeight - padding}
-        stroke="var(--emerald, #2F5233)"
+        stroke="var(--emerald, #4F6F52)"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeDasharray={lineLength}
@@ -75,13 +82,13 @@ function TimelineSVG({ steps, activeIndex, progress }) {
               {/* Outer ring */}
               <circle
                 cx="20" cy={y} r="7"
-                fill={isActive ? "var(--emerald, #2F5233)" : "transparent"}
+                fill={isActive ? "var(--emerald, #4F6F52)" : "transparent"}
                 stroke={
                   isCurrent
-                    ? "var(--emerald, #2F5233)"
+                    ? "var(--emerald, #4F6F52)"
                     : isActive
-                      ? "var(--emerald, #2F5233)"
-                      : "rgba(47, 82, 51, 0.25)"
+                      ? "var(--emerald, #4F6F52)"
+                      : "rgba(79, 111, 82, 0.25)"
                 }
                 strokeWidth="2.5"
                 className="transition-colors duration-300"
@@ -90,7 +97,7 @@ function TimelineSVG({ steps, activeIndex, progress }) {
               {isActive && (
                 <circle
                   cx="20" cy={y} r="2.5"
-                  fill="#FAF8F2"
+                  fill="#EADFC9"
                   className="transition-opacity duration-300"
                 />
               )}
@@ -100,7 +107,7 @@ function TimelineSVG({ steps, activeIndex, progress }) {
       </g>
 
       {/* Bottom glow cap */}
-      <circle cx="20" cy={svgHeight - padding} r="1.5" fill="rgba(47, 82, 51, 0.08)" />
+      <circle cx="20" cy={svgHeight - padding} r="1.5" fill="rgba(79, 111, 82, 0.08)" />
     </svg>
   );
 }
@@ -109,21 +116,29 @@ function TimelineSVG({ steps, activeIndex, progress }) {
 //  MediaBlock — image/video/audio with Parallax drift
 // ═══════════════════════════════════════════════════════
 
-function MediaBlock({ mediaUrls, stepName, location }) {
+function MediaBlock({ mediaUrls, stepName, location, defaultImage }) {
   const { video, audioDua } = mediaUrls || {};
   // Admin-picked image wins; otherwise show the default photo for this ritual.
-  const image = mediaUrls?.image || getRitualImage(stepName, location);
+  const image = mediaUrls?.image || defaultImage || getRitualImage(stepName, location);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+    <div className="grid grid-cols-1 gap-4 my-4 w-full">
       {image && (
         <Parallax speed={0.15} start="top bottom" end="bottom top">
-          <div className="relative rounded-xl overflow-hidden bg-sand/50 border border-ink/5">
+          {/* Whole photo, never cropped or stretched. A blurred copy fills the sides. */}
+          <div className="relative flex items-center justify-center h-64 sm:h-72 rounded-xl overflow-hidden bg-ink/10 border border-ink/10">
+            <img
+              src={image}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60"
+            />
             <img
               src={image}
               alt={`${stepName} illustration`}
               loading="lazy"
-              className="w-full aspect-[4/3] object-cover"
+              className="relative max-w-full max-h-full object-contain"
             />
           </div>
         </Parallax>
@@ -137,7 +152,7 @@ function MediaBlock({ mediaUrls, stepName, location }) {
               controls
               preload="metadata"
               playsInline
-              className="w-full aspect-[4/3] object-cover bg-ink/5"
+              className="w-full h-44 sm:h-52 lg:h-60 object-cover bg-ink/5"
               aria-label={`${stepName} video guide`}
             />
           </div>
@@ -171,7 +186,7 @@ function ErrorCallout({ errors }) {
 
   return (
     <div
-      className="rounded-xl border border-clay-alert/20 bg-clay-alert/5 p-5 mt-6"
+      className="w-full rounded-xl border border-clay-alert/20 bg-clay-alert/5 p-5 mt-4"
       role="alert"
     >
       <div className="flex items-start gap-3">
@@ -226,19 +241,19 @@ function ErrorCallout({ errors }) {
 //  StepBlock — one step's full scroll section
 // ═══════════════════════════════════════════════════════
 
-function StepBlock({ step, index, isActive, onSelect, totalSteps }) {
+function StepBlock({ step, index, isActive, totalSteps, image }) {
   const sectionRef = useRef(null);
 
   return (
     <section
       ref={sectionRef}
-      className="min-h-[80vh] py-16 lg:py-24 flex items-start"
+      className="py-6 lg:py-8 flex items-start"
       data-step-index={index}
       aria-label={`Step ${step.order}: ${step.name}`}
     >
       <div className="w-full">
         {/* Step number + name header */}
-        <div className="flex items-center gap-3 mb-2">
+        <div className="flex items-center gap-3 mb-1.5">
           <span
             className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-mono font-bold transition-colors duration-500 ${
               isActive
@@ -260,13 +275,13 @@ function StepBlock({ step, index, isActive, onSelect, totalSteps }) {
           stagger={0.04}
           duration={0.6}
           threshold={0.2}
-          className="font-display text-2xl lg:text-4xl font-semibold text-ink leading-tight mb-3"
+          className="font-display text-2xl lg:text-4xl font-semibold text-ink leading-tight mb-2"
         >
           {step.name}
         </RevealText>
 
         {/* Location tag */}
-        <div className="flex items-center gap-1.5 mb-5">
+        <div className="flex items-center gap-1.5 mb-3">
           <svg className="w-4 h-4 text-emerald/60 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
             <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
@@ -274,210 +289,24 @@ function StepBlock({ step, index, isActive, onSelect, totalSteps }) {
           <span className="text-sm font-mono text-ink/50">{step.location}</span>
         </div>
 
-        {/* Description */}
-        <RevealText
-          as="p"
-          mode="words"
-          stagger={0.04}
-          duration={0.5}
-          threshold={0.25}
-          className="typo-body text-ink/70 max-w-2xl leading-relaxed"
-        >
-          {step.description}
-        </RevealText>
+        {/* Description (boxed, same width as image + Common Mistakes) */}
+        <div className="w-full rounded-xl border border-emerald/25 bg-emerald/[0.07] p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="block w-1 h-4 rounded-full bg-emerald" aria-hidden="true" />
+            <span className="text-xs font-semibold text-emerald uppercase tracking-wider">
+              About this step
+            </span>
+          </div>
+          <p className="typo-body text-ink/80 leading-relaxed">{step.description}</p>
+        </div>
 
         {/* Media (image/video/audio with Parallax) */}
-        <MediaBlock mediaUrls={step.mediaUrls} stepName={step.name} location={step.location} />
+        <MediaBlock mediaUrls={step.mediaUrls} stepName={step.name} location={step.location} defaultImage={image} />
 
         {/* Common errors */}
         <ErrorCallout errors={step.commonErrors} />
-
-        {/* View detail button */}
-        <button
-          onClick={() => onSelect(step)}
-          className="btn-secondary mt-6 text-sm"
-          aria-label={`Open full details for ${step.name}`}
-        >
-          View full details
-          <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-          </svg>
-        </button>
       </div>
     </section>
-  );
-}
-
-// ═══════════════════════════════════════════════════════
-//  DetailPanel — GSAP slide-in panel (side / full-screen sheet)
-// ═══════════════════════════════════════════════════════
-
-function DetailPanel({ step, onClose }) {
-  const panelRef = useRef(null);
-  const overlayRef = useRef(null);
-  const innerRef = useRef(null);
-  const prefersReduced = useReducedMotion();
-  const [visible, setVisible] = useState(false);
-
-  // Enter animation
-  useEffect(() => {
-    if (!step) {
-      setVisible(false);
-      return;
-    }
-
-    setVisible(true);
-
-    if (prefersReduced) {
-      gsap.set(panelRef.current, { x: 0, opacity: 1 });
-      gsap.set(overlayRef.current, { opacity: 1 });
-      return;
-    }
-
-    const isMobile = window.innerWidth < 1024;
-    const initX = isMobile ? 0 : "100%";
-    const initY = isMobile ? "100%" : 0;
-
-    const ctx = gsap.context(() => {
-      gsap.set(panelRef.current, { x: initX, y: initY, opacity: 1 });
-      gsap.set(overlayRef.current, { opacity: 0 });
-
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.to(overlayRef.current, { opacity: 1, duration: 0.3 }, 0);
-      tl.to(panelRef.current, { x: 0, y: 0, duration: 0.45 }, 0);
-    });
-
-    return () => ctx.revert();
-  }, [step, prefersReduced]);
-
-  // Exit animation
-  const handleClose = useCallback(() => {
-    if (prefersReduced || !panelRef.current) {
-      onClose();
-      return;
-    }
-
-    const isMobile = window.innerWidth < 1024;
-    const exitX = isMobile ? 0 : "100%";
-    const exitY = isMobile ? "100%" : 0;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: "power3.in" },
-        onComplete: onClose,
-      });
-      tl.to(panelRef.current, { x: exitX, y: exitY, opacity: 0, duration: 0.3 }, 0);
-      tl.to(overlayRef.current, { opacity: 0, duration: 0.2 }, 0);
-    });
-
-    return () => ctx.revert();
-  }, [onClose, prefersReduced]);
-
-  // Trap focus — close on Escape
-  useEffect(() => {
-    if (!step) return;
-    const handler = (e) => { if (e.key === "Escape") handleClose(); };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [step, handleClose]);
-
-  if (!step && !visible) return null;
-
-  const hasErrors = step?.commonErrors?.length > 0;
-
-  return (
-    <>
-      {/* Overlay */}
-      <div
-        ref={overlayRef}
-        className="fixed inset-0 z-40 bg-ink/20 backdrop-blur-sm"
-        style={{ willChange: "opacity", opacity: 0 }}
-        onClick={handleClose}
-        aria-hidden="true"
-      />
-
-      {/* Panel */}
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Details for ${step?.name}`}
-        className="fixed z-50 lg:right-4 lg:top-24 lg:bottom-4 lg:w-[480px] lg:rounded-2xl inset-x-0 bottom-0 top-0 lg:top-auto rounded-t-2xl lg:rounded-2xl bg-paper border-l lg:border border-ink/10 shadow-2xl overflow-hidden"
-        style={{ willChange: "transform, opacity", transform: "translateX(100%)" }}
-      >
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-ink/5 flex-shrink-0">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald/10 text-emerald text-xs font-mono font-bold">
-                {step?.order}
-              </span>
-              <span className="text-xs font-medium text-ink/50 uppercase tracking-wider font-mono">
-                Step {step?.order}
-              </span>
-            </div>
-            <button
-              onClick={handleClose}
-              className="w-9 h-9 rounded-full bg-ink/5 hover:bg-ink/10 flex items-center justify-center text-ink/50 hover:text-ink transition-colors"
-              aria-label="Close details"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-
-          {/* Scrollable content */}
-          <div ref={innerRef} className="flex-1 overflow-y-auto px-5 py-6">
-            {step && (
-              <div className="space-y-6">
-                {/* Name */}
-                <h2 className="font-display text-2xl lg:text-3xl font-semibold text-ink leading-tight">
-                  {step.name}
-                </h2>
-
-                {/* Location */}
-                <div className="flex items-center gap-2 text-sm text-ink/50 font-mono">
-                  <svg className="w-4 h-4 text-emerald/60" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                  </svg>
-                  {step.location}
-                </div>
-
-                {/* Description */}
-                <p className="typo-body text-ink/70 leading-relaxed">
-                  {step.description}
-                </p>
-
-                {/* Media */}
-                <MediaBlock mediaUrls={step.mediaUrls} stepName={step.name} location={step.location} />
-
-                {/* Errors */}
-                {hasErrors && (
-                  <div className="rounded-xl border border-clay-alert/20 bg-clay-alert/5 p-5">
-                    <h4 className="text-sm font-semibold text-clay-alert mb-3 flex items-center gap-2">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                      </svg>
-                      Common Mistakes
-                    </h4>
-                    <ul className="space-y-1.5">
-                      {step.commonErrors.map((err, i) => (
-                        <li key={i} className="flex items-start gap-2 text-sm text-clay-alert/80">
-                          <span className="mt-1.5 block w-1.5 h-1.5 rounded-full bg-clay-alert/30 flex-shrink-0" />
-                          {err}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </>
   );
 }
 
@@ -499,11 +328,11 @@ function MiniProgress({ current, total }) {
     >
       {/* Mini ring */}
       <svg width="28" height="28" viewBox="0 0 28 28" className="flex-shrink-0">
-        <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(47, 82, 51, 0.12)" strokeWidth="2.5" />
+        <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(79, 111, 82, 0.12)" strokeWidth="2.5" />
         <circle
           cx="14" cy="14" r="11"
           fill="none"
-          stroke="var(--emerald, #2F5233)"
+          stroke="var(--emerald, #4F6F52)"
           strokeWidth="2.5"
           strokeDasharray={2 * Math.PI * 11}
           strokeDashoffset={2 * Math.PI * 11 * (1 - pct)}
@@ -527,7 +356,7 @@ function LoadingSpinner() {
   return (
     <div className="flex items-center justify-center min-h-[60vh]">
       <svg width="48" height="48" viewBox="0 0 48 48" className="animate-spin" aria-hidden="true">
-        <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(47, 82, 51, 0.12)" strokeWidth="3" />
+        <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(79, 111, 82, 0.12)" strokeWidth="3" />
         <circle cx="24" cy="24" r="20" fill="none" stroke="var(--emerald)" strokeWidth="3" strokeDasharray="126" strokeDashoffset="90" strokeLinecap="round" />
       </svg>
       <span className="sr-only">Loading guide…</span>
@@ -563,7 +392,7 @@ function GuideHeader({ type, stepCount, onToggle }) {
     : t("nav.umrah", "Umrah");
 
   return (
-    <header className="py-8 lg:py-12">
+    <header className="pt-2 pb-4 lg:pb-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <RevealText
@@ -609,7 +438,7 @@ function GuideHeader({ type, stepCount, onToggle }) {
       </div>
 
       {/* Decorative emerald line */}
-      <div className="mt-6 h-px bg-gradient-to-r from-emerald/30 via-emerald/10 to-transparent" />
+      <div className="mt-4 h-px bg-gradient-to-r from-emerald/30 via-emerald/10 to-transparent" />
     </header>
   );
 }
@@ -629,7 +458,6 @@ export default function RitualGuide() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeStepIndex, setActiveStepIndex] = useState(0);
-  const [selectedStep, setSelectedStep] = useState(null);
 
   const contentRef = useRef(null);
   const stepRefs = useRef([]);
@@ -641,7 +469,6 @@ export default function RitualGuide() {
     setLoading(true);
     setError("");
     setActiveStepIndex(0);
-    setSelectedStep(null);
 
     (async () => {
       try {
@@ -734,14 +561,8 @@ export default function RitualGuide() {
     ScrollTrigger.refresh();
   }, [steps]);
 
-  // ── Step detail handler ──
-  const handleSelectStep = useCallback((step) => {
-    setSelectedStep(step);
-  }, []);
-
-  const handleCloseDetail = useCallback(() => {
-    setSelectedStep(null);
-  }, []);
+  // One distinct photo per step (no repeats)
+  const stepImages = useMemo(() => assignRitualImages(steps), [steps]);
 
   // ── Render ──
   if (loading) return <LoadingSpinner />;
@@ -755,6 +576,12 @@ export default function RitualGuide() {
   }
 
   return (
+    <PageShell
+      backgrounds={GUIDE_BG}
+      active={type === "umrah" ? "umrah" : "hajj"}
+      maxWidth="max-w-6xl"
+      panelClass="bg-[#d3d7d3] border-white/40" // greyish panel: change the colour here
+    >
     <div className="relative max-w-5xl mx-auto">
       {/* ── Desktop: Sticky Timeline ── */}
       <aside
@@ -775,7 +602,7 @@ export default function RitualGuide() {
 
         <GuideHeader type={type} stepCount={steps.length} onToggle={handleToggle} />
 
-        <div className="space-y-4">
+        <div className="divide-y divide-ink/10">
           {steps.map((step, i) => (
             <div
               key={step._id}
@@ -783,9 +610,9 @@ export default function RitualGuide() {
               className="relative"
             >
               {/* Mobile timeline dot (visible on small screens) */}
-              <div className="lg:hidden absolute left-0 top-8 bottom-0 w-px bg-ink/8" aria-hidden="true" />
+              <div className="lg:hidden absolute left-0 top-6 bottom-0 w-px bg-ink/8" aria-hidden="true" />
               <div
-                className={`lg:hidden absolute left-[-3px] top-12 w-[7px] h-[7px] rounded-full border-2 transition-colors duration-300 z-10 ${
+                className={`lg:hidden absolute left-[-3px] top-10 w-[7px] h-[7px] rounded-full border-2 transition-colors duration-300 z-10 ${
                   i <= activeStepIndex
                     ? "bg-emerald border-emerald"
                     : "bg-paper border-ink/20"
@@ -797,24 +624,22 @@ export default function RitualGuide() {
                 step={step}
                 index={i}
                 isActive={i === activeStepIndex}
-                onSelect={handleSelectStep}
                 totalSteps={steps.length}
+                image={stepImages[i]}
               />
             </div>
           ))}
         </div>
 
         {/* Bottom spacer for scroll */}
-        <div className="h-16 lg:h-24" />
+        <div className="h-2" />
       </main>
-
-      {/* ── Detail panel ── */}
-      <DetailPanel step={selectedStep} onClose={handleCloseDetail} />
 
       {/* ── Mini progress indicator ── */}
       {steps.length > 0 && (
         <MiniProgress current={activeStepIndex} total={steps.length} />
       )}
     </div>
+    </PageShell>
   );
 }

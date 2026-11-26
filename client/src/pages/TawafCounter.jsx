@@ -10,6 +10,7 @@ import { useAlert } from "../components/Alert";
 import { RevealText } from "../components/animations";
 import useReducedMotion from "../hooks/useReducedMotion";
 import SlidingPill from "../components/SlidingPill";
+import PageShell from "../components/PageShell";
 
 // ═══════════════════════════════════════════════════════════
 //  Constants
@@ -18,6 +19,33 @@ import SlidingPill from "../components/SlidingPill";
 const CIRCUITS_TOTAL = 7;
 const RING_SIZE = 240; // viewBox & CSS size
 const STROKE_W = 8;
+
+// Change the photo here (blur: px, pos: CSS background-position)
+const BG = { default: { src: "/images/kaaba-skyline.jpg", blur: 0, pos: "center 30%" } };
+
+// Short per-round guidance (fallbacks; override via i18n keys tawaf.tip.<mode>.<n>)
+const TIPS = {
+  tawaf: [
+    "Begin at the Black Stone. Say “Bismillahi Allahu Akbar” and keep the Kaaba on your left.",
+    "Make dua freely in any language. Your needs are heard.",
+    "Between the Yemeni Corner and the Black Stone, recite the dua below.",
+    "Stay present. Dhikr, Quran and silent dua are all welcome.",
+    "Past the halfway point. Keep a gentle, steady pace.",
+    "Almost there. Ask for what your heart needs most.",
+    "Final circuit. Afterwards pray two rak'ahs behind Maqam Ibrahim.",
+  ],
+  sai: [
+    "Begin at Safa. Face the Kaaba, raise your hands and make dua.",
+    "Walk calmly towards Marwah. Men jog lightly between the green lights.",
+    "At Marwah, face the Kaaba and make dua. This completes one round.",
+    "Return to Safa. Keep your dhikr going.",
+    "Halfway through. Stay patient and focused.",
+    "Almost there. Remember Hajar's trust in Allah.",
+    "Final round ends at Marwah. Alhamdulillah.",
+  ],
+};
+const DUA_AR = "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ";
+const DUA_EN = "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire. (2:201)";
 
 /** Return SVG arc length & computed offset for a given count out of 7. */
 function ringGeometry(count) {
@@ -41,6 +69,32 @@ function TactileRing({ count, onTap, loading, completed }) {
   const labelRef = useRef(null);
 
   const { radius, circumference, offset } = ringGeometry(count);
+
+  // ── Flash the circuit line you just completed ──
+  const prevCountRef = useRef(count);
+  const [flash, setFlash] = useState(null); // { idx, key }
+  useEffect(() => {
+    const prev = prevCountRef.current;
+    prevCountRef.current = count;
+    if (count > prev) {
+      setFlash({ idx: count - 1, key: Date.now() });
+      const timer = setTimeout(() => setFlash(null), 1100);
+      return () => clearTimeout(timer);
+    }
+    setFlash(null);
+  }, [count]);
+
+  // Helper: chord for a given segment index
+  const segPoints = (i) => {
+    const segAngle = (2 * Math.PI) / CIRCUITS_TOTAL;
+    const a1 = -Math.PI / 2 + i * segAngle;
+    const a2 = a1 + segAngle * 0.85;
+    const c = RING_SIZE / 2;
+    return {
+      x1: c + radius * Math.cos(a1), y1: c + radius * Math.sin(a1),
+      x2: c + radius * Math.cos(a2), y2: c + radius * Math.sin(a2),
+    };
+  };
 
   // ── Animate ring stroke when count changes ──
   useEffect(() => {
@@ -196,11 +250,17 @@ function TactileRing({ count, onTap, loading, completed }) {
           willChange: "transform",
         }}
       >
+        {/* Frosted glass disc inside the ring */}
+        <div
+          className="absolute rounded-full bg-white border border-ink/10 shadow-[0_8px_30px_rgba(0,0,0,.12)]"
+          style={{ inset: STROKE_W + 4 }}
+          aria-hidden="true"
+        />
         <svg
           width={RING_SIZE}
           height={RING_SIZE}
           viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-          className="block transform -rotate-90"
+          className="relative block transform -rotate-90"
           role="progressbar"
           aria-valuenow={count}
           aria-valuemin={0}
@@ -222,7 +282,7 @@ function TactileRing({ count, onTap, loading, completed }) {
               cy={RING_SIZE / 2}
               r={radius}
               fill="none"
-              stroke="var(--gold, #B8863E)"
+              stroke="var(--gold, #BF5B32)"
               strokeWidth={STROKE_W + 2}
               opacity={0}
               style={{ willChange: "opacity, transform" }}
@@ -235,7 +295,7 @@ function TactileRing({ count, onTap, loading, completed }) {
             cy={RING_SIZE / 2}
             r={radius}
             fill="none"
-            stroke="rgba(47, 82, 51, 0.08)"
+            stroke="rgba(79, 111, 82, 0.12)"
             strokeWidth={STROKE_W}
           />
 
@@ -255,10 +315,10 @@ function TactileRing({ count, onTap, loading, completed }) {
                   key={i}
                   x1={x1} y1={y1}
                   x2={x2} y2={y2}
-                  stroke="var(--emerald, #2F5233)"
+                  stroke="var(--emerald, #4F6F52)"
                   strokeWidth={STROKE_W}
                   strokeLinecap="round"
-                  opacity={0.6}
+                  opacity={0.35}
                 />
               );
             }
@@ -274,8 +334,8 @@ function TactileRing({ count, onTap, loading, completed }) {
             fill="none"
             stroke={
               completed
-                ? "var(--gold, #B8863E)"
-                : "var(--emerald, #2F5233)"
+                ? "var(--gold, #BF5B32)"
+                : "var(--emerald, #4F6F52)"
             }
             strokeWidth={STROKE_W}
             strokeDasharray={circumference}
@@ -294,7 +354,7 @@ function TactileRing({ count, onTap, loading, completed }) {
               cy={RING_SIZE / 2}
               r={radius}
               fill="none"
-              stroke="var(--gold, #B8863E)"
+              stroke="var(--gold, #BF5B32)"
               strokeWidth={STROKE_W}
               strokeDasharray={circumference}
               strokeDashoffset={0}
@@ -303,6 +363,36 @@ function TactileRing({ count, onTap, loading, completed }) {
               style={{ filter: "url(#ring-glow)" }}
             />
           )}
+
+          {/* Circuit in progress: soft pulsing guide line */}
+          {!completed && !prefersReduced && (() => {
+            const g = segPoints(count);
+            return (
+              <line
+                className="tawaf-seg-current"
+                x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2}
+                stroke="var(--gold, #BF5B32)"
+                strokeWidth={STROKE_W}
+                strokeLinecap="round"
+                opacity={0.5}
+              />
+            );
+          })()}
+
+          {/* Just-completed circuit: bright flash that fades to normal */}
+          {flash && !completed && (() => {
+            const g = segPoints(flash.idx);
+            return (
+              <line
+                key={flash.key}
+                className={prefersReduced ? "" : "tawaf-seg-flash"}
+                x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2}
+                stroke="var(--gold, #BF5B32)"
+                strokeWidth={STROKE_W + 4}
+                strokeLinecap="round"
+              />
+            );
+          })()}
         </svg>
 
         {/* Center content */}
@@ -314,7 +404,7 @@ function TactileRing({ count, onTap, loading, completed }) {
               fontSize: "clamp(2.5rem, 8vw, 4.5rem)",
               fontWeight: 600,
               lineHeight: 1,
-              color: completed ? "var(--gold, #B8863E)" : "var(--ink, #16241C)",
+              color: completed ? "var(--gold, #BF5B32)" : "var(--ink, #2A3528)",
               willChange: "transform",
             }}
           >
@@ -323,7 +413,7 @@ function TactileRing({ count, onTap, loading, completed }) {
           <span
             ref={labelRef}
             className="font-mono text-[11px] uppercase tracking-widest mt-1"
-            style={{ color: "rgba(22, 36, 28, 0.35)" }}
+            style={{ color: "rgba(42, 53, 40, 0.5)" }}
           >
             / {CIRCUITS_TOTAL}
           </span>
@@ -345,7 +435,7 @@ function CompletionMessage({ mode, onContinue }) {
   return (
     <div className="text-center max-w-sm mx-auto mt-2">
       {/* Gold separator line */}
-      <div className="w-16 h-px bg-gold/40 mx-auto mb-6" />
+      <div className="w-16 h-px bg-gold/60 mx-auto mb-6" />
 
       {/* Affirming message */}
       <RevealText
@@ -367,7 +457,7 @@ function CompletionMessage({ mode, onContinue }) {
         stagger={0.04}
         duration={0.5}
         threshold={0.5}
-        className="text-sm text-ink/50 mt-3 font-mono"
+        className="text-sm text-ink/60 mt-3 font-mono"
       >
         {isTawaf
           ? t("tawaf.tawafHint", "Two rak'ahs at Maqam Ibrahim await you.")
@@ -465,10 +555,38 @@ function ProgressDots({ count, completed }) {
               ? completed
                 ? "bg-gold w-3 h-3"
                 : "bg-emerald w-3 h-3"
-              : "bg-ink/8 w-2.5 h-2.5"
+              : "bg-ink/15 w-2.5 h-2.5"
           }`}
         />
       ))}
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+//  GuidanceCard — per-round tip + dua on frosted glass
+// ═══════════════════════════════════════════════════════════
+
+function GuidanceCard({ mode, count }) {
+  const { t } = useTranslation();
+  const idx = Math.min(count, CIRCUITS_TOTAL - 1);
+  const tip = t(`tawaf.tip.${mode}.${idx + 1}`, TIPS[mode][idx]);
+
+  return (
+    <div className="mx-auto max-w-sm rounded-2xl border border-ink/10 bg-white px-5 py-4 text-center shadow-sm">
+      <p className="font-mono text-[11px] uppercase tracking-widest text-emerald">
+        {mode === "tawaf" ? "Circuit" : "Round"} {idx + 1} / {CIRCUITS_TOTAL}
+      </p>
+      <p className="mt-2 text-sm text-ink/75 leading-relaxed">{tip}</p>
+      <p
+        dir="rtl"
+        lang="ar"
+        className="mt-3 text-[1.35rem] leading-[1.9] text-ink"
+        style={{ fontFamily: "'Amiri', 'Scheherazade New', serif" }}
+      >
+        {DUA_AR}
+      </p>
+      <p className="mt-1 text-xs text-ink/55 leading-relaxed">{DUA_EN}</p>
     </div>
   );
 }
@@ -549,11 +667,36 @@ export default function TawafCounter() {
     [mode, userId]
   );
 
+  // ── Keep screen awake while counting (Screen Wake Lock API, optional) ──
+  useEffect(() => {
+    let lock = null;
+    let cancelled = false;
+    const acquire = async () => {
+      try {
+        if ("wakeLock" in navigator && document.visibilityState === "visible") {
+          lock = await navigator.wakeLock.request("screen");
+          if (cancelled) lock.release?.();
+        }
+      } catch {
+        /* denied or unsupported: ignore */
+      }
+    };
+    acquire();
+    document.addEventListener("visibilitychange", acquire);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", acquire);
+      lock?.release?.();
+    };
+  }, []);
+
   // ── Tap handler ──
   const handleTap = useCallback(async () => {
     if (loading || !userId || completed) return;
 
     const newCount = count + 1;
+    // Haptic feedback (Android/Chrome). Longer pattern on the final circuit.
+    navigator.vibrate?.(newCount >= CIRCUITS_TOTAL ? [60, 40, 120] : 30);
     setPrevCount(count);
     setCount(newCount);
     setLoading(true);
@@ -621,21 +764,21 @@ export default function TawafCounter() {
   // ── Loading state ──
   if (initialLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <svg width="48" height="48" viewBox="0 0 48 48" className="animate-spin" aria-hidden="true">
-          <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(47, 82, 51, 0.12)" strokeWidth="3" />
-          <circle
-            cx="24" cy="24" r="20"
-            fill="none"
-            stroke="var(--emerald)"
-            strokeWidth="3"
-            strokeDasharray="126"
-            strokeDashoffset="90"
-            strokeLinecap="round"
-          />
-        </svg>
-        <span className="sr-only">Loading counter…</span>
-      </div>
+      <PageShell
+        backgrounds={BG}
+        maxWidth="max-w-md"
+        eyebrow="طواف · Tawaf"
+        title={t("tawaf.title", "Counter")}
+        panelClass="bg-[#d3d7d3] border-white/40"
+      >
+        <div className="flex items-center justify-center min-h-[30vh]">
+          <svg width="48" height="48" viewBox="0 0 48 48" className="animate-spin" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(79, 111, 82, 0.12)" strokeWidth="3" />
+            <circle cx="24" cy="24" r="20" fill="none" stroke="var(--emerald)" strokeWidth="3" strokeDasharray="126" strokeDashoffset="90" strokeLinecap="round" />
+          </svg>
+          <span className="sr-only">Loading counter…</span>
+        </div>
+      </PageShell>
     );
   }
 
@@ -643,32 +786,29 @@ export default function TawafCounter() {
   const canUndo = count > 0 && !completed;
 
   return (
-    <div className="max-w-md mx-auto py-8 lg:py-12">
-      {/* ── Header ── */}
-      <div className="text-center mb-8">
-        <RevealText
-          as="h1"
-          mode="words"
-          stagger={0.04}
-          duration={0.6}
-          threshold={0.1}
-          className="font-display text-3xl lg:text-4xl font-semibold text-ink leading-tight"
-        >
-          {t("tawaf.title", "Counter")}
-        </RevealText>
-        <RevealText
-          as="p"
-          mode="words"
-          stagger={0.03}
-          duration={0.5}
-          threshold={0.1}
-          className="text-sm text-ink/50 mt-2 font-mono"
-        >
-          {mode === "tawaf"
-            ? t("tawaf.tawafSubtitle", "Tap each circuit around the Kaaba")
-            : t("tawaf.saiSubtitle", "Tap each round between Safa and Marwah")}
-        </RevealText>
-      </div>
+    <PageShell
+      backgrounds={BG}
+      maxWidth="max-w-md"
+      eyebrow="طواف · Tawaf"
+      title={t("tawaf.title", "Counter")}
+      subtitle={
+        mode === "tawaf"
+          ? t("tawaf.tawafSubtitle", "Tap each circuit around the Kaaba")
+          : t("tawaf.saiSubtitle", "Tap each round between Safa and Marwah")
+      }
+      panelClass="bg-[#d3d7d3] border-white/40" // solid grey panel: change the colour here
+    >
+    <div>
+      <style>{`
+        @keyframes tawaf-seg-flash {
+          0%   { opacity: 1;  filter: drop-shadow(0 0 8px #E8C46A) drop-shadow(0 0 16px #BF5B32); }
+          100% { opacity: 0;  filter: drop-shadow(0 0 0 transparent); }
+        }
+        @keyframes tawaf-seg-current { 0%,100% { opacity: .15; } 50% { opacity: .7; } }
+        .tawaf-seg-flash { animation: tawaf-seg-flash 1.1s ease-out forwards; }
+        .tawaf-seg-current { animation: tawaf-seg-current 1.8s ease-in-out infinite; filter: drop-shadow(0 0 5px #BF5B32); }
+        @media (prefers-reduced-motion: reduce) { .tawaf-seg-flash, .tawaf-seg-current { animation: none; } }
+      `}</style>
 
       {/* ── Mode selector ── */}
       <div className="mb-8">
@@ -704,7 +844,7 @@ export default function TawafCounter() {
 
         {/* Hint text below ring */}
         {!completed && (
-          <p className="text-xs font-mono text-ink/30 mt-4 text-center">
+          <p className="text-xs font-mono text-ink/45 mt-4 text-center">
             {canTap
               ? t("tawaf.tapHint", "Tap the ring to count")
               : t("tawaf.loadingHint", "Saving…")}
@@ -716,6 +856,13 @@ export default function TawafCounter() {
       <div className="mb-8">
         <ProgressDots count={count} completed={completed} />
       </div>
+
+      {/* ── Per-round guidance + dua ── */}
+      {!completed && (
+        <div className="mb-8">
+          <GuidanceCard mode={mode} count={count} />
+        </div>
+      )}
 
       {/* ── Completion message ── */}
       {completed && (
@@ -730,7 +877,7 @@ export default function TawafCounter() {
         <button
           onClick={handleUndo}
           disabled={!canUndo}
-          className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper px-4 py-2 text-sm font-medium text-ink/50 hover:text-ink hover:border-ink/30 hover:bg-ink/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200"
+          className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-ink/60 hover:text-ink hover:border-ink/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200"
           aria-label="Undo last count"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -743,7 +890,7 @@ export default function TawafCounter() {
         <button
           onClick={handleResetRequest}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-full border border-clay-alert/20 bg-paper px-4 py-2 text-sm font-medium text-clay-alert/70 hover:text-clay-alert hover:border-clay-alert/40 hover:bg-clay-alert/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200"
+          className="inline-flex items-center gap-1.5 rounded-full border border-clay-alert/20 bg-white px-4 py-2 text-sm font-medium text-clay-alert/80 hover:text-clay-alert hover:border-clay-alert/40 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200"
           aria-label="Reset counter"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -764,11 +911,12 @@ export default function TawafCounter() {
       </div>
 
       {/* ── Info ── */}
-      <p className="mt-10 text-xs text-ink/30 text-center leading-relaxed font-mono max-w-xs mx-auto">
+      <p className="mt-10 text-xs text-ink/45 text-center leading-relaxed font-mono max-w-xs mx-auto">
         {mode === "tawaf"
           ? t("tawaf.tawafInfo", "Tawaf consists of 7 circuits around the Kaaba.")
           : t("tawaf.saiInfo", "Sa'i consists of 7 rounds between Safa and Marwah.")}
       </p>
     </div>
+    </PageShell>
   );
 }

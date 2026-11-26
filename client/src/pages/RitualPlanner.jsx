@@ -8,6 +8,10 @@ import { useAlert } from "../components/Alert";
 import { useAuth } from "../context/AuthContext";
 import { RevealText, MagneticButton } from "../components/animations";
 import useReducedMotion from "../hooks/useReducedMotion";
+import PageShell from "../components/PageShell";
+
+// Change the photo here (blur: px, pos: CSS background-position)
+const BG = { default: { src: "/public/images/makkah-clock-tower.jpg", blur: 2, pos: "center 40%" } };
 
 // ═══════════════════════════════════════════════════════
 //  PlanLoading — percentage counter + thin bar
@@ -59,7 +63,7 @@ function PlanLoading({ progress }) {
           fontVariationSettings: "'opsz' 48",
           lineHeight: 1,
           letterSpacing: "-0.03em",
-          color: "var(--emerald, #2F5233)",
+          color: "var(--emerald, #4F6F52)",
         }}
       >
         0%
@@ -71,7 +75,7 @@ function PlanLoading({ progress }) {
           width: "clamp(100px, 20vw, 200px)",
           height: 2,
           borderRadius: 1,
-          backgroundColor: "rgba(47, 82, 51, 0.12)",
+          backgroundColor: "rgba(79, 111, 82, 0.12)",
         }}
         role="progressbar"
         aria-valuenow={Math.round(progress)}
@@ -83,7 +87,7 @@ function PlanLoading({ progress }) {
           style={{
             width: "100%",
             height: "100%",
-            backgroundColor: "var(--emerald, #2F5233)",
+            backgroundColor: "var(--emerald, #4F6F52)",
             borderRadius: 1,
             transformOrigin: "left center",
             transform: "scaleX(0)",
@@ -95,7 +99,7 @@ function PlanLoading({ progress }) {
       <span
         className="typo-eyebrow mt-6"
         style={{
-          color: "rgba(47, 82, 51, 0.35)",
+          color: "rgba(79, 111, 82, 0.35)",
           fontSize: "0.625rem",
         }}
       >
@@ -126,7 +130,7 @@ function PlanTimelineSVG({ stepCount, activeIndex }) {
       <line
         x1="20" y1={padding}
         x2="20" y2={svgHeight - padding}
-        stroke="rgba(47, 82, 51, 0.08)"
+        stroke="rgba(79, 111, 82, 0.08)"
         strokeWidth="1.5"
         strokeLinecap="round"
       />
@@ -134,7 +138,7 @@ function PlanTimelineSVG({ stepCount, activeIndex }) {
       <line
         x1="20" y1={padding}
         x2="20" y2={padding + spacing * Math.max(0, activeIndex)}
-        stroke="var(--emerald, #2F5233)"
+        stroke="var(--emerald, #4F6F52)"
         strokeWidth="2"
         strokeLinecap="round"
         className="transition-all duration-500 ease-out"
@@ -148,13 +152,13 @@ function PlanTimelineSVG({ stepCount, activeIndex }) {
           <g key={i}>
             <circle
               cx="20" cy={y} r="6"
-              fill={isActive ? "var(--emerald, #2F5233)" : "transparent"}
+              fill={isActive ? "var(--emerald, #4F6F52)" : "transparent"}
               stroke={
                 isCurrent
-                  ? "var(--emerald, #2F5233)"
+                  ? "var(--emerald, #4F6F52)"
                   : isActive
-                    ? "var(--emerald, #2F5233)"
-                    : "rgba(47, 82, 51, 0.2)"
+                    ? "var(--emerald, #4F6F52)"
+                    : "rgba(79, 111, 82, 0.2)"
               }
               strokeWidth="2"
               className="transition-colors duration-300"
@@ -162,7 +166,7 @@ function PlanTimelineSVG({ stepCount, activeIndex }) {
             {isActive && (
               <circle
                 cx="20" cy={y} r="2"
-                fill="#FAF8F2"
+                fill="#EADFC9"
                 className="transition-opacity duration-300"
               />
             )}
@@ -298,11 +302,11 @@ function MiniProgress({ current, total }) {
       aria-label={`Step ${current + 1} of ${total}`}
     >
       <svg width="28" height="28" viewBox="0 0 28 28" className="flex-shrink-0">
-        <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(47, 82, 51, 0.12)" strokeWidth="2.5" />
+        <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(79, 111, 82, 0.12)" strokeWidth="2.5" />
         <circle
           cx="14" cy="14" r="11"
           fill="none"
-          stroke="var(--emerald, #2F5233)"
+          stroke="var(--emerald, #4F6F52)"
           strokeWidth="2.5"
           strokeDasharray={2 * Math.PI * 11}
           strokeDashoffset={2 * Math.PI * 11 * (1 - pct)}
@@ -610,7 +614,12 @@ export default function RitualPlanner() {
   // ════════════════════════════════════════════════════
 
   return (
-    <div className="max-w-4xl mx-auto py-8 lg:py-12" ref={containerRef}>
+    <PageShell
+      backgrounds={BG}
+      maxWidth="max-w-4xl"
+      panelClass="bg-[#d3d7d3] border-white/40" // solid grey panel: change the colour here
+    >
+    <div ref={containerRef}>
       {/* ── FORM PANEL ── */}
       <div
         ref={formPanelRef}
@@ -902,5 +911,6 @@ export default function RitualPlanner() {
         )}
       </div>
     </div>
+    </PageShell>
   );
 }

@@ -55,7 +55,7 @@ function ProgressRing({ pct = 0, size = 140, strokeWidth = 6, label = "", value 
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(47, 82, 51, 0.1)"
+          stroke="rgba(79, 111, 82, 0.1)"
           strokeWidth={strokeWidth}
         />
         {/* Animated foreground arc */}
@@ -65,7 +65,7 @@ function ProgressRing({ pct = 0, size = 140, strokeWidth = 6, label = "", value 
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--emerald, #2F5233)"
+          stroke="var(--emerald, #4F6F52)"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={prefersReduced ? targetOffset : circumference}
@@ -170,7 +170,7 @@ function StatPanel({ label, value, suffix = "", decimals = 0, sub, ringPct, ring
 //  QuickNavCard — MagneticButton-style hover lift via GSAP
 // ═══════════════════════════════════════════════════════
 
-function QuickNavCard({ to, icon, title, desc }) {
+function QuickNavCard({ to, image, title, desc }) {
   const cardRef = useRef(null);
   const prefersReduced = useReducedMotion();
 
@@ -180,10 +180,10 @@ function QuickNavCard({ to, icon, title, desc }) {
 
     const ctx = gsap.context(() => {
       const handleEnter = () => {
-        gsap.to(el, { scale: 1.03, y: -4, boxShadow: "0 8px 28px rgba(47, 82, 51, 0.12)", duration: 0.35, ease: "power2.out" });
+        gsap.to(el, { y: -6, boxShadow: "0 16px 40px rgba(34, 45, 33, 0.35)", duration: 0.35, ease: "power2.out" });
       };
       const handleLeave = () => {
-        gsap.to(el, { scale: 1, y: 0, boxShadow: "0 1px 3px rgba(22, 36, 28, 0.04)", duration: 0.4, ease: "power2.out" });
+        gsap.to(el, { y: 0, boxShadow: "0 1px 3px rgba(42, 53, 40, 0.04)", duration: 0.4, ease: "power2.out" });
       };
       el.addEventListener("mouseenter", handleEnter);
       el.addEventListener("mouseleave", handleLeave);
@@ -200,19 +200,31 @@ function QuickNavCard({ to, icon, title, desc }) {
     <Link
       ref={cardRef}
       to={to}
-      className="surface-glass rounded-xl p-4 flex items-center gap-4 no-underline"
+      className="group relative flex items-end min-h-[200px] lg:min-h-[240px] overflow-hidden rounded-2xl bg-ink no-underline"
       style={{ willChange: prefersReduced ? "auto" : "transform, box-shadow" }}
     >
-      <div className="flex-shrink-0 w-10 h-10 rounded-full bg-emerald/10 flex items-center justify-center text-emerald">
-        {icon}
+      <img
+        src={image}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110"
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(34, 45, 33,0.05) 0%, rgba(34, 45, 33,0.30) 45%, rgba(34, 45, 33,0.88) 100%)",
+        }}
+      />
+      <div className="relative z-10 w-full p-5 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-display text-xl lg:text-2xl font-semibold text-white leading-tight">{title}</p>
+          <p className="text-xs lg:text-sm text-white/80 mt-1">{desc}</p>
+        </div>
+        <svg className="w-5 h-5 flex-shrink-0 text-white/80 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
       </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-ink">{title}</p>
-        <p className="text-xs text-ink/50 mt-0.5">{desc}</p>
-      </div>
-      <svg className="w-4 h-4 flex-shrink-0 text-ink/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-      </svg>
     </Link>
   );
 }
@@ -239,7 +251,7 @@ function EmptyState({ onCreatePlan }) {
   }, [prefersReduced]);
 
   return (
-    <div ref={containerRef} className="surface-sand rounded-2xl p-8 lg:p-12 text-center" style={{ borderColor: "rgba(184, 134, 62, 0.15)" }}>
+    <div ref={containerRef} className="surface-sand rounded-2xl p-8 lg:p-12 text-center" style={{ borderColor: "rgba(191, 91, 50, 0.15)" }}>
       {/* Decorative icon */}
       <div data-animate className="w-16 h-16 mx-auto mb-6 rounded-full bg-gold/10 flex items-center justify-center text-gold">
         <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -430,7 +442,38 @@ export default function Dashboard() {
   const hasPlan = !!planSummary;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 py-8">
+    <div className="-mx-4">
+      {/* ── Photo banner ── */}
+      <section className="relative h-[56vh] min-h-[400px] overflow-hidden bg-ink">
+        <div
+          className="absolute inset-0 bg-cover bg-no-repeat"
+          style={{ backgroundImage: "url('/images/hero-kaaba.jpg')", backgroundPosition: "center 30%" }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(180deg, rgba(34, 45, 33,0.55) 0%, rgba(34, 45, 33,0.35) 50%, rgba(34, 45, 33,0.80) 100%)" }}
+          aria-hidden="true"
+        />
+        <div className="relative z-[1] max-w-5xl mx-auto px-4 h-full flex flex-col justify-center pb-16">
+          <span className="typo-eyebrow text-white/90!">{t("dashboard.title", "Dashboard")}</span>
+          <RevealText
+            as="h1"
+            mode="words"
+            stagger={0.04}
+            duration={0.6}
+            threshold={0.01}
+            className="font-display text-4xl lg:text-6xl font-semibold text-white mt-2 drop-shadow-[0_2px_20px_rgba(0,0,0,0.45)]"
+          >
+            {`Assalamu Alaikum, ${user?.fullName || t("dashboard.title")}`}
+          </RevealText>
+          <p className="typo-body text-white/80! mt-2">
+            {t("dashboard.subtitle", "Here's your pilgrimage overview.")}
+          </p>
+        </div>
+      </section>
+
+    <div className="max-w-5xl mx-auto px-4 space-y-8 pb-12 -mt-20 relative z-10">
       {/* ── Admin denied message ── */}
       {denied && (
         <div className="rounded-xl border border-clay-alert/20 bg-clay-alert/5 px-5 py-4 flex items-start gap-3">
@@ -459,23 +502,6 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* ── Greeting ── */}
-      <div>
-        <RevealText
-          as="h1"
-          mode="words"
-          stagger={0.04}
-          duration={0.6}
-          threshold={0.01}
-          className="font-display text-3xl lg:text-4xl font-semibold text-ink"
-        >
-          Assalamu Alaikum, {user?.fullName || t("dashboard.title")}
-        </RevealText>
-        <p className="typo-body text-ink/50 mt-1">
-          {t("dashboard.subtitle", "Here's your pilgrimage overview.")}
-        </p>
-      </div>
-
       {/* ── Error ── */}
       {error && (
         <div className="rounded-lg bg-clay-alert/10 border border-clay-alert/25 px-4 py-3 text-sm text-clay-alert">
@@ -486,7 +512,7 @@ export default function Dashboard() {
       {/* ── Main panel: current ritual state / progress ring ── */}
       {hasPlan && (
         <div ref={mainPanelRef} style={{ willChange: "transform, opacity" }}>
-          <div className="surface-glass rounded-2xl p-6 lg:p-8">
+          <div className="bg-[#D6D6CF] rounded-2xl p-6 lg:p-8 shadow-2xl shadow-ink/30 border border-ink/20">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
               {/* Large radial progress ring */}
               <div className="flex-shrink-0">
@@ -624,25 +650,21 @@ export default function Dashboard() {
       {/* ── Quick Nav (MagneticButton-style hover lift) ── */}
       <div data-stat-panel>
         <h3 className="typo-eyebrow mb-4">{t("dashboard.quickAccess", "Quick Access")}</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
-            { to: "/guide/hajj", title: t("nav.hajj"), desc: t("dashboard.guideDesc", "Step-by-step Hajj guide") },
-            { to: "/guide/umrah", title: t("nav.umrah"), desc: t("dashboard.guideDesc", "Step-by-step Umrah guide") },
-            { to: "/planner", title: t("nav.planner"), desc: t("dashboard.plannerDesc", "Personalized ritual plan") },
-            { to: "/tawaf", title: t("nav.tawaf"), desc: t("dashboard.tawafDesc", "Count circuits & rounds") },
-            { to: "/checklist", title: t("nav.checklist"), desc: t("dashboard.checklistDesc", "Track preparation progress") },
-            { to: "/ask-pilgrim", title: t("nav.askPilgrim"), desc: t("dashboard.askDesc", "AI-powered Q&A assistant") },
+            { to: "/guide/hajj", image: "/images/arafat-jabal-rahmah.jpg", title: t("nav.hajj"), desc: t("dashboard.guideDesc", "Step-by-step Hajj guide") },
+            { to: "/guide/umrah", image: "/images/kaaba-tawaf.jpg", title: t("nav.umrah"), desc: t("dashboard.guideDesc", "Step-by-step Umrah guide") },
+            { to: "/planner", image: "/images/makkah-aerial.jpg", title: t("nav.planner"), desc: t("dashboard.plannerDesc", "Personalized ritual plan") },
+            { to: "/tawaf", image: "/images/tawaf-crowd.jpg", title: t("nav.tawaf"), desc: t("dashboard.tawafDesc", "Count circuits & rounds") },
+            { to: "/checklist", image: "/images/ihram-walking.jpg", title: t("nav.checklist"), desc: t("dashboard.checklistDesc", "Track preparation progress") },
+            { to: "/ask-pilgrim", image: "/images/dua-hands.jpg", title: t("nav.askPilgrim"), desc: t("dashboard.askDesc", "AI-powered Q&A assistant") },
           ].map((item) => (
             <QuickNavCard
               key={item.to}
               to={item.to}
+              image={item.image}
               title={item.title}
               desc={item.desc}
-              icon={
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              }
             />
           ))}
         </div>
@@ -667,6 +689,7 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }
