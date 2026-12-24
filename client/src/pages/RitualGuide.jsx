@@ -10,6 +10,8 @@ import { Parallax, RevealText } from "../components/animations";
 import useReducedMotion from "../hooks/useReducedMotion";
 import { getRitualImage, assignRitualImages } from "../utils/ritualImages";
 import PageShell from "../components/PageShell";
+import YouTubeEmbed from "../components/YouTubeEmbed";
+import { getYoutubeId } from "../utils/youtube";
 
 // Background photo per guide. Change the file names here (blur: px, pos: CSS background-position)
 const GUIDE_BG = {
@@ -113,49 +115,50 @@ function TimelineSVG({ steps, activeIndex, progress }) {
 }
 
 // ═══════════════════════════════════════════════════════
-//  MediaBlock — image/video/audio with Parallax drift
+//  ImageBlock — photo fills its whole box (no side strips)
 // ═══════════════════════════════════════════════════════
 
-function MediaBlock({ mediaUrls, stepName, location, defaultImage }) {
-  const { video, audioDua } = mediaUrls || {};
+function ImageBlock({ mediaUrls, stepName, location, defaultImage }) {
   // Admin-picked image wins; otherwise show the default photo for this ritual.
   const image = mediaUrls?.image || defaultImage || getRitualImage(stepName, location);
+  if (!image) return null;
 
   return (
-    <div className="grid grid-cols-1 gap-4 my-4 w-full">
-      {image && (
-        <Parallax speed={0.15} start="top bottom" end="bottom top">
-          {/* Whole photo, never cropped or stretched. A blurred copy fills the sides. */}
-          <div className="relative flex items-center justify-center h-64 sm:h-72 rounded-xl overflow-hidden bg-ink/10 border border-ink/10">
-            <img
-              src={image}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60"
-            />
-            <img
-              src={image}
-              alt={`${stepName} illustration`}
-              loading="lazy"
-              className="relative max-w-full max-h-full object-contain"
-            />
-          </div>
-        </Parallax>
-      )}
+    // The photo fills the whole box (same height as the description box next to it)
+    <div className="relative h-64 sm:h-72 lg:h-full lg:min-h-[18rem] rounded-xl overflow-hidden border border-ink/10">
+      <img
+        src={image}
+        alt={`${stepName} illustration`}
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover object-center"
+      />
+    </div>
+  );
+}
 
+// Video + Du'a audio: shown at the very end of each step
+function ExtraMedia({ mediaUrls, stepName }) {
+  const { video, audioDua } = mediaUrls || {};
+  if (!video && !audioDua) return null;
+
+  return (
+    <div className="grid grid-cols-1 gap-4 mt-4 w-full">
       {video && (
         <Parallax speed={0.1} start="top bottom" end="bottom top">
-          <div className="relative rounded-xl overflow-hidden bg-sand/50 border border-ink/5">
-            <video
-              src={video}
-              controls
-              preload="metadata"
-              playsInline
-              className="w-full h-44 sm:h-52 lg:h-60 object-cover bg-ink/5"
-              aria-label={`${stepName} video guide`}
-            />
-          </div>
+          {getYoutubeId(video) ? (
+            <YouTubeEmbed url={video} title={`${stepName} video guide`} />
+          ) : (
+            <div className="relative rounded-xl overflow-hidden bg-sand/50 border border-ink/5">
+              <video
+                src={video}
+                controls
+                preload="metadata"
+                playsInline
+                className="w-full aspect-video object-cover bg-ink/5"
+                aria-label={`${stepName} video guide`}
+              />
+            </div>
+          )}
         </Parallax>
       )}
 
@@ -163,13 +166,19 @@ function MediaBlock({ mediaUrls, stepName, location, defaultImage }) {
         <Parallax speed={0.08} start="top bottom" end="bottom top">
           <div className="rounded-xl bg-sand/30 border border-ink/5 p-5 flex flex-col items-center">
             <p className="text-xs font-medium text-ink/60 mb-3">Supplication (Du'a) Audio</p>
-            <audio
-              src={audioDua}
-              controls
-              preload="none"
-              className="w-full"
-              aria-label={`Du'a audio for ${stepName}`}
-            />
+            {getYoutubeId(audioDua) ? (
+              <div className="w-full">
+                <YouTubeEmbed url={audioDua} title={`Du'a audio for ${stepName}`} />
+              </div>
+            ) : (
+              <audio
+                src={audioDua}
+                controls
+                preload="none"
+                className="w-full"
+                aria-label={`Du'a audio for ${stepName}`}
+              />
+            )}
           </div>
         </Parallax>
       )}
@@ -289,22 +298,26 @@ function StepBlock({ step, index, isActive, totalSteps, image }) {
           <span className="text-sm font-mono text-ink/50">{step.location}</span>
         </div>
 
-        {/* Description (boxed, same width as image + Common Mistakes) */}
-        <div className="w-full rounded-xl border border-emerald/25 bg-emerald/[0.07] p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="block w-1 h-4 rounded-full bg-emerald" aria-hidden="true" />
-            <span className="text-xs font-semibold text-emerald uppercase tracking-wider">
-              About this step
-            </span>
+        {/* Row: description on one side, image in front of it on the other */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+          <div className="w-full h-full rounded-xl border border-emerald/25 bg-emerald/[0.07] p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="block w-1 h-4 rounded-full bg-emerald" aria-hidden="true" />
+              <span className="text-xs font-semibold text-emerald uppercase tracking-wider">
+                About this step
+              </span>
+            </div>
+            <p className="typo-body text-ink/80 leading-relaxed">{step.description}</p>
           </div>
-          <p className="typo-body text-ink/80 leading-relaxed">{step.description}</p>
+
+          <ImageBlock mediaUrls={step.mediaUrls} stepName={step.name} location={step.location} defaultImage={image} />
         </div>
 
-        {/* Media (image/video/audio with Parallax) */}
-        <MediaBlock mediaUrls={step.mediaUrls} stepName={step.name} location={step.location} defaultImage={image} />
-
-        {/* Common errors */}
+        {/* Common mistakes (below the row) */}
         <ErrorCallout errors={step.commonErrors} />
+
+        {/* Video (and Du'a audio) last */}
+        <ExtraMedia mediaUrls={step.mediaUrls} stepName={step.name} />
       </div>
     </section>
   );

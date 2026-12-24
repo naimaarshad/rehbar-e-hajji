@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import api from "../../services/api";
 import { useAlert } from "../../components/Alert";
 import MediaPicker from "../../components/MediaPicker";
+import YouTubeEmbed from "../../components/YouTubeEmbed";
+import { getYoutubeId } from "../../utils/youtube";
 import { Spinner, ConfirmDialog } from "../../components/AdminResourceTable";
 
 // ══════════════════════════════════════════════════════════════
@@ -109,6 +111,113 @@ function MediaField({ label, acceptType, currentUrl, onSelect, icon }) {
   );
 }
 
+// Video: upload from library OR paste a YouTube link (both go into mediaUrls.video)
+function VideoField({ currentUrl, onChange, icon }) {
+  const isYoutube = !!getYoutubeId(currentUrl);
+  const [text, setText] = useState(isYoutube ? currentUrl : "");
+  const trimmed = text.trim();
+  const invalid = trimmed !== "" && !getYoutubeId(trimmed);
+
+  const handleText = (v) => {
+    setText(v);
+    const t = v.trim();
+    if (t === "") {
+      if (isYoutube) onChange("");
+    } else if (getYoutubeId(t)) {
+      onChange(t);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <MediaField
+        label="Video"
+        acceptType="video"
+        currentUrl={isYoutube ? "" : currentUrl}
+        onSelect={(asset) => {
+          setText("");
+          onChange(asset.secureUrl || asset.url || "");
+        }}
+        icon={icon}
+      />
+      <input
+        type="url"
+        value={text}
+        onChange={(e) => handleText(e.target.value)}
+        placeholder="or paste YouTube link"
+        className="w-full rounded-lg border border-ink/15 bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all"
+      />
+      {invalid && <p className="text-xs text-clay-alert">This is not a valid YouTube link.</p>}
+      {isYoutube && !invalid && (
+        <iframe
+          className="w-full aspect-video rounded-lg border border-ink/10"
+          src={`https://www.youtube.com/embed/${getYoutubeId(currentUrl)}`}
+          title="YouTube preview"
+          loading="lazy"
+          allowFullScreen
+        />
+      )}
+    </div>
+  );
+}
+
+// Du'a audio: upload from library OR paste an audio link (direct file URL or YouTube)
+const isLibraryUrl = (u) => /res\.cloudinary\.com/.test(u || "");
+const isValidAudioLink = (u) => !!getYoutubeId(u) || /^https?:\/\/\S+$/i.test(u);
+
+function AudioField({ currentUrl, onChange, icon }) {
+  const isExternal = !!currentUrl && !isLibraryUrl(currentUrl);
+  const [text, setText] = useState(isExternal ? currentUrl : "");
+  const trimmed = text.trim();
+  const invalid = trimmed !== "" && !isValidAudioLink(trimmed);
+
+  const handleText = (v) => {
+    setText(v);
+    const t = v.trim();
+    if (t === "") {
+      if (isExternal) onChange("");
+    } else if (isValidAudioLink(t)) {
+      onChange(t);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <MediaField
+        label="Du'a Audio"
+        acceptType="raw"
+        currentUrl={isExternal ? "" : currentUrl}
+        onSelect={(asset) => {
+          setText("");
+          onChange(asset.secureUrl || asset.url || "");
+        }}
+        icon={icon}
+      />
+      <input
+        type="url"
+        value={text}
+        onChange={(e) => handleText(e.target.value)}
+        placeholder="or paste audio / YouTube link"
+        className="w-full rounded-lg border border-ink/15 bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all"
+      />
+      {invalid && <p className="text-xs text-clay-alert">Please enter a valid link (https://…).</p>}
+      {isExternal && !invalid && (
+        getYoutubeId(currentUrl) ? (
+          <iframe
+            className="w-full aspect-video rounded-lg border border-ink/10"
+            src={`https://www.youtube.com/embed/${getYoutubeId(currentUrl)}`}
+            title="YouTube audio preview"
+            loading="lazy"
+            allowFullScreen
+          />
+        ) : (
+          <audio src={currentUrl} controls className="w-full h-8" />
+        )
+      )}
+    </div>
+  );
+}
+
 // ══════════════════════════════════════════════════════════════
 //  LivePreview — renders a step as it appears on pilgrim-facing Ritual Guide
 // ══════════════════════════════════════════════════════════════
@@ -190,7 +299,11 @@ function LivePreview({ step, onClose }) {
               {hasVideo && (
                 <div className="rounded-xl border border-ink/5 bg-sand/30 overflow-hidden">
                   <div className="aspect-[16/9] flex items-center justify-center bg-gradient-to-br from-gold/5 to-ink/5">
-                    <video src={step.mediaUrls.video} controls className="w-full h-full object-cover" />
+                    {getYoutubeId(step.mediaUrls.video) ? (
+                      <YouTubeEmbed url={step.mediaUrls.video} title={step.name} />
+                    ) : (
+                      <video src={step.mediaUrls.video} controls className="w-full h-full object-cover" />
+                    )}
                   </div>
                   <div className="px-4 py-2">
                     <span className="text-[10px] font-mono text-ink/30 uppercase">Video</span>
@@ -203,7 +316,11 @@ function LivePreview({ step, onClose }) {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
                   </svg>
                   <span className="text-xs text-ink/50">Du'a audio attached</span>
-                  <audio src={step.mediaUrls.audioDua} controls className="flex-1 h-8" />
+                  {getYoutubeId(step.mediaUrls.audioDua) ? (
+                    <div className="flex-1"><YouTubeEmbed url={step.mediaUrls.audioDua} title="Du'a audio" /></div>
+                  ) : (
+                    <audio src={step.mediaUrls.audioDua} controls className="flex-1 h-8" />
+                  )}
                 </div>
               )}
             </div>
@@ -317,22 +434,18 @@ function EditForm({ step, onSave, onCancel, saving }) {
             </svg>
           }
         />
-        <MediaField
-          label="Video"
-          acceptType="video"
+        <VideoField
           currentUrl={mediaUrls.video}
-          onSelect={(asset) => setMediaUrls((prev) => ({ ...prev, video: asset.secureUrl || asset.url }))}
+          onChange={(v) => setMediaUrls((prev) => ({ ...prev, video: v }))}
           icon={
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9.75a2.25 2.25 0 002.25-2.25V7.5a2.25 2.25 0 00-2.25-2.25H4.5A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
             </svg>
           }
         />
-        <MediaField
-          label="Du'a Audio"
-          acceptType="raw"
+        <AudioField
           currentUrl={mediaUrls.audioDua}
-          onSelect={(asset) => setMediaUrls((prev) => ({ ...prev, audioDua: asset.secureUrl || asset.url }))}
+          onChange={(v) => setMediaUrls((prev) => ({ ...prev, audioDua: v }))}
           icon={
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
@@ -592,14 +705,14 @@ function AddStepForm({ type, steps, onAdd, onCancel, adding }) {
           onSelect={(asset) => setMediaUrls((p) => ({ ...p, image: asset.secureUrl || asset.url }))}
           icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" /></svg>}
         />
-        <MediaField
-          label="Video" acceptType="video" currentUrl={mediaUrls.video}
-          onSelect={(asset) => setMediaUrls((p) => ({ ...p, video: asset.secureUrl || asset.url }))}
+        <VideoField
+          currentUrl={mediaUrls.video}
+          onChange={(v) => setMediaUrls((p) => ({ ...p, video: v }))}
           icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9.75a2.25 2.25 0 002.25-2.25V7.5a2.25 2.25 0 00-2.25-2.25H4.5A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" /></svg>}
         />
-        <MediaField
-          label="Du'a Audio" acceptType="raw" currentUrl={mediaUrls.audioDua}
-          onSelect={(asset) => setMediaUrls((p) => ({ ...p, audioDua: asset.secureUrl || asset.url }))}
+        <AudioField
+          currentUrl={mediaUrls.audioDua}
+          onChange={(v) => setMediaUrls((p) => ({ ...p, audioDua: v }))}
           icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" /></svg>}
         />
       </div>

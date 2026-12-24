@@ -1,6 +1,5 @@
 {
   "app.title": "رہبر حاجی",
-
   "nav.home": "الرئيسية",
   "nav.login": "تسجيل الدخول",
   "nav.register": "التسجيل",
@@ -15,7 +14,6 @@
   "nav.logout": "تسجيل الخروج",
   "nav.language": "اللغة",
   "nav.admin": "لوحة الإدارة",
-
   "auth.welcomeBack": "مرحباً بعودتك",
   "auth.createAccount": "إنشاء حساب جديد",
   "auth.verifyEmail": "تأكيد البريد الإلكتروني",
@@ -50,7 +48,6 @@
   "auth.passwordsMatch": "كلمتا المرور غير متطابقتين.",
   "auth.registrationFailed": "فشل التسجيل. حاول مرة أخرى.",
   "auth.verificationFailed": "فشل التحقق. حاول مرة أخرى.",
-
   "planner.title": "مخطط الحج والعمرة",
   "planner.subtitle": "أخبرنا عن نفسك وسنقوم بإنشاء خطة مخصصة خطوة بخطوة.",
   "planner.resultTitle": "خطتك المخصصة",
@@ -79,7 +76,6 @@
   "planner.failed": "فشل إنشاء الخطة. حاول مرة أخرى.",
   "planner.steps": "خطوة",
   "planner.followInOrder": "اتبع بالترتيب",
-
   "tawaf.title": "عداد الطواف والسعي",
   "tawaf.subtitle": "اضغط على كل شوط للحفاظ على العدد",
   "tawaf.tawaf": "الطواف",
@@ -95,7 +91,6 @@
   "tawaf.infoSai": "السعي يتكون من 7 أشواط بين الصفا والمروة.",
   "tawaf.failedSave": "فشل حفظ العدد. حاول مرة أخرى.",
   "tawaf.failedReset": "فشل إعادة التعيين. حاول مرة أخرى.",
-
   "checklist.title": "قائمة مهام الحج والعمرة",
   "checklist.subtitle": "تتبع استعداداتك وتقدم المناسك",
   "checklist.preparation": "الاستعدادات",
@@ -106,7 +101,6 @@
   "checklist.empty": "لا توجد عناصر بعد. أضف عنصراً أدناه.",
   "checklist.failedLoad": "فشل تحميل قائمة المهام.",
   "checklist.failedAdd": "فشل إضافة العنصر.",
-
   "emergency.title": "جهات الاتصال في حالات الطوارئ",
   "emergency.subtitle": "أرقام مهمة لرحلتك — اضغط للاتصال",
   "emergency.medical": "المراكز الطبية",
@@ -119,14 +113,12 @@
   "emergency.footer": "هذه الأرقام مقدمة كمرجع. تحقق من جهات الاتصال مع منظم رحلتك قبل المغادرة. في حالة الطوارئ، اتصل",
   "emergency.ambulance": "للإسعاف",
   "emergency.police": "للشرطة",
-
   "askPilgrim.title": "اسأل حاجاً",
   "askPilgrim.subtitle": "مرشدك الشخصي بالذكاء الاصطناعي لأسئلة الحج والعمرة",
   "askPilgrim.welcome": "السلام عليكم! 👋 أنا مساعدك للحج والعمرة. اسألني عن المناسك، أحكام الإحرام، الأدعية، الأماكن، أو كيفية الاستعداد لرحلتك.",
   "askPilgrim.placeholder": "اسأل عن الحج، العمرة، أحكام الإحرام، الأدعية…",
   "askPilgrim.sendHint": "اضغط Enter للإرسال · Shift+Enter لسطر جديد",
   "askPilgrim.error": "تعذر الحصول على إجابة الآن. حاول مرة أخرى.",
-
   "guide.loading": "جاري تحميل الدليل…",
   "guide.error": "حدث خطأ",
   "guide.errorDetail": "تعذر تحميل الدليل. حاول مرة أخرى لاحقاً.",
@@ -136,7 +128,6 @@
   "guide.commonMistakes": "الأخطاء الشائعة التي يجب تجنبها",
   "guide.videoGuide": "دليل فيديو",
   "guide.audioDua": "تسجيل الدعاء",
-
   "dashboard.subtitle": "نظرة عامة على رحلتك.",
   "dashboard.currentRitual": "المناسك الحالية",
   "dashboard.viewPlan": "عرض الخطة",
@@ -162,14 +153,12 @@
   "dashboard.tawafDesc": "عد الأشواط",
   "dashboard.checklistDesc": "تتبع تقدم الاستعدادات",
   "dashboard.askDesc": "مساعد أسئلة وأجوبة بالذكاء الاصطناعي",
-
   "landing.badge": "رفيق الحج والعمرة",
   "landing.heroHeadline": "من نيتك الأولى إلى آخر خطوة — دليل يمشي معك",
   "landing.heroSub": "مخطط مناسك خطوة بخطوة، عداد الطواف، أسئلة وأجوبة بالذكاء الاصطناعي، وجهات اتصال للطوارئ — بُني للحجاج، اختبره الحجاج.",
   "landing.ctaStart": "ابدأ دليلك",
   "landing.loginLink": "لديك حساب بالفعل؟ تسجيل الدخول",
   "landing.scroll": "تمرير",
-
   "landing.howLabel": "طريق الحاج",
   "landing.howTitle": "أربع مراحل، رحلة واحدة مقدسة",
   "landing.howSub": "من التحضير إلى الإكمال — كل مرحلة لها خطواتها وأدعيتها وإرشاداتها المصممة خصيصاً لك.",
@@ -177,7 +166,6 @@
   "landing.stage2": "الإحرام",
   "landing.stage3": "المناسك",
   "landing.stage4": "العودة",
-
   "landing.featureGuideTitle": "دليل المناسك خطوة بخطوة",
   "landing.featureGuideDesc": "اتبع كل منسك مع وصف تفصيلي، المواقع، الأخطاء الشائعة، والأدعية الصوتية.",
   "landing.featurePlannerTitle": "مخطط شخصي بالذكاء الاصطناعي",
@@ -194,25 +182,21 @@
   "landing.stage2Desc": "ادخل في الإحرام عند الميقات بالنية والأذكار الصحيحة.",
   "landing.stage3Desc": "اتبع كل خطوة — الطواف، السعي، الوقوف بعرفة، الرجم، وغيرها — مع عدادات حية وإرشادات.",
   "landing.stage4Desc": "أكمل مناسكك، وقم بطواف الوداع، واحمل البركات إلى وطنك.",
-
   "landing.featuresLabel": "كل ما تحتاجه",
   "landing.featuresTitle": "مصمم للرحلة",
   "landing.featuresSub": "ست أدوات صممت حول احتياجات الحجاج الحقيقية — من التخطيط إلى التعبئة إلى الدعاء.",
   "landing.demoLabel": "جربه الآن",
   "landing.demoTitle": "بدّل اللغات فوراً",
   "landing.demoHint": "اضغط العربية، الإنجليزية، أو الأردية — كل تسمية، كل صفحة، كل أداة تتبع. تخطيط RTL يتكيف تلقائياً.",
-
   "landing.trustLabel": "راحة البال",
   "landing.trustTitle": "بياناتك، رحلتك",
   "landing.privacyTitle": "خصوصيتك محمية",
   "landing.privacyDesc": "بياناتك مشفرة ولا تتم مشاركتها أبداً. نخزن فقط ما هو ضروري لخطتك وقائمة المهام — لا تتبع، لا إعلانات، لا وصول لطرف ثالث.",
   "landing.offlineTitle": "يعمل بدون إنترنت",
   "landing.offlineDesc": "المحتوى الأساسي — خطوات المناسك، الأدعية، وجهات الاتصال في حالات الطوارئ — مخزن على جهازك. يمكنك الوصول إليه حتى بدون إنترنت في مكة والمدينة.",
-
   "landing.footerTagline": "رفيقك في الرحلة المقدسة.",
   "landing.footerLinks": "روابط سريعة",
   "landing.footerRights": "بُني للحجاج.",
-
   "admin.title": "لوحة الإدارة",
   "admin.subtitle": "إدارة خطوات المناسك والوسائط والأدلة للحج والعمرة.",
   "admin.addStep": "إضافة خطوة",
@@ -244,7 +228,6 @@
   "admin.tabDashboard": "لوحة البيانات",
   "admin.tabSteps": "خطوات المناسك",
   "admin.tabUsers": "المستخدمون",
-
   "admin.totalUsers": "إجمالي المستخدمين",
   "admin.adminUsers": "المسؤولون",
   "admin.totalSteps": "خطوات المناسك",
@@ -254,11 +237,9 @@
   "admin.recentChats": "أحدث استفسارات الذكاء الاصطناعي",
   "admin.noUsers": "لم يتم العثور على مستخدمين.",
   "admin.dashboardError": "فشل تحميل لوحة البيانات.",
-
   "admin.upload": "رفع",
   "admin.uploadSuccess": "تم رفع الملف.",
   "admin.uploadFailed": "فشل الرفع.",
-
   "admin.editUser": "تعديل المستخدم",
   "admin.fullName": "الاسم الكامل",
   "admin.email": "البريد الإلكتروني",
@@ -278,9 +259,53 @@
   "admin.deleteUserDataNote": "جميع خططهم ومحادثاتهم وبياناتهم ستتم إزالتها.",
   "admin.prev": "السابق",
   "admin.next": "التالي",
-
   "comingSoon": "قريباً",
-
   "home.title": "الرئيسية",
-  "dashboard.title": "لوحة التحكم"
+  "dashboard.title": "لوحة التحكم",
+  "askPilgrim.enterHint": "اضغط Enter للإرسال · Shift+Enter لسطر جديد",
+  "checklist.prepSubtitle": "احزم أمتعتك واستعد قبل المغادرة",
+  "checklist.ritual": "تقدم المناسك",
+  "checklist.ritualSubtitle": "تابع تقدم مناسكك خطوة بخطوة",
+  "common.dismiss": "إغلاق",
+  "dashboard.adminDeniedDesc": "ليس لديك صلاحية الدخول إلى لوحة الإدارة. هذه الصفحة للمسؤولين فقط.",
+  "dashboard.adminDeniedTitle": "تم رفض الوصول",
+  "dashboard.loadError": "تعذر تحميل لوحة التحكم.",
+  "emergency.disclaimer": "هذه الأرقام للاسترشاد فقط. تحقق منها مع منظم رحلتك قبل المغادرة. في الطوارئ اتصل بـ997 للإسعاف أو 999 للشرطة.",
+  "emergency.empty": "لا توجد جهات اتصال.",
+  "emergency.offlineNote": "تُعرض جهات الاتصال المحفوظة. حدّث عند الاتصال بالإنترنت.",
+  "guide.ritualSteps": "خطوات المناسك",
+  "guide.scrollHint": "مرر لمتابعة الرحلة",
+  "guide.title": "الدليل",
+  "landing.ayatLabel": "آيات عن الحج",
+  "landing.marqueeEyebrow": "كل شيء في مكان واحد",
+  "landing.marqueeLabel": "الميزات الرئيسية",
+  "landing.marqueeTitle": "رفيقك المتكامل للحج والعمرة",
+  "planner.adultAge": "12–59",
+  "planner.childAge": "أقل من 12",
+  "planner.optional": "(اختياري)",
+  "planner.seniorAge": "60+",
+  "planner.yourPlan": "خطتك الشخصية",
+  "tawaf.continueGuide": "تابع إلى الدليل",
+  "tawaf.loadingHint": "جارٍ الحفظ…",
+  "tawaf.saiHint": "اكتمل سعيك. يمكنك المتابعة الآن.",
+  "tawaf.saiInfo": "السعي 7 أشواط بين الصفا والمروة.",
+  "tawaf.saiSubtitle": "انقر عند كل شوط بين الصفا والمروة",
+  "tawaf.tapHint": "انقر على الحلقة للعد",
+  "tawaf.tawafHint": "تنتظرك ركعتان عند مقام إبراهيم.",
+  "tawaf.tawafInfo": "الطواف 7 أشواط حول الكعبة.",
+  "tawaf.tawafSubtitle": "انقر عند كل شوط حول الكعبة",
+  "auth.loginSubtitle": "تابع رحلتك الإيمانية",
+  "auth.registerSubtitle": "ابدأ رحلتك الإيمانية",
+  "auth.checkInbox": "تحقق من بريدك",
+  "auth.wrongEmail": "بريد خاطئ؟",
+  "auth.goBack": "رجوع",
+  "auth.resend": "إعادة إرسال الرمز",
+  "auth.resendIn": "إعادة الإرسال بعد {{count}} ث",
+  "auth.loginSuccess": "تم تسجيل الدخول! مرحبًا بعودتك.",
+  "auth.emailVerified": "تم التحقق من البريد!",
+  "auth.weak": "ضعيفة",
+  "auth.fair": "متوسطة",
+  "auth.strong": "قوية",
+  "auth.newHere": "جديد هنا؟",
+  "guide.about": "عن هذه الخطوة"
 }

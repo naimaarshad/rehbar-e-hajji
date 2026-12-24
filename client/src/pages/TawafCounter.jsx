@@ -17,11 +17,8 @@ import PageShell from "../components/PageShell";
 // ═══════════════════════════════════════════════════════════
 
 const CIRCUITS_TOTAL = 7;
-const RING_SIZE = 240; // viewBox & CSS size
+const RING_SIZE = 200; // viewBox & CSS size (smaller so the page fits the screen)
 const STROKE_W = 8;
-
-// Change the photo here (blur: px, pos: CSS background-position)
-const BG = { default: { src: "/images/kaaba-skyline.jpg", blur: 0, pos: "center 30%" } };
 
 // Short per-round guidance (fallbacks; override via i18n keys tawaf.tip.<mode>.<n>)
 const TIPS = {
@@ -401,7 +398,7 @@ function TactileRing({ count, onTap, loading, completed }) {
             ref={numeralRef}
             style={{
               fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: "clamp(2.5rem, 8vw, 4.5rem)",
+              fontSize: "clamp(2.5rem, 8vw, 4rem)",
               fontWeight: 600,
               lineHeight: 1,
               color: completed ? "var(--gold, #BF5B32)" : "var(--ink, #2A3528)",
@@ -514,23 +511,23 @@ function ConfirmReset({ mode, onConfirm, onCancel, visible }) {
   return (
     <div
       ref={panelRef}
-      className="rounded-xl border border-clay-alert/20 bg-clay-alert/5 px-5 py-4 text-center"
+      className="rounded-xl border border-clay-alert/20 bg-clay-alert/5 px-5 py-3 text-center"
       style={{ willChange: "transform, opacity" }}
     >
-      <p className="text-sm font-medium text-clay-alert mb-3">
+      <p className="text-sm font-medium text-clay-alert mb-2">
         Reset {mode === "tawaf" ? "Tawaf" : "Sa'i"} count to 0?
       </p>
       <div className="flex items-center justify-center gap-3">
         <button
           onClick={onConfirm}
-          className="px-4 py-2 rounded-lg bg-clay-alert text-paper text-sm font-semibold hover:bg-clay-alert/90 transition-colors"
+          className="px-4 py-1.5 rounded-lg bg-clay-alert text-paper text-sm font-semibold hover:bg-clay-alert/90 transition-colors"
           aria-label="Confirm reset"
         >
           Reset
         </button>
         <button
           onClick={onCancel}
-          className="px-4 py-2 rounded-lg bg-ink/5 text-ink/60 text-sm font-medium hover:bg-ink/10 transition-colors"
+          className="px-4 py-1.5 rounded-lg bg-ink/5 text-ink/60 text-sm font-medium hover:bg-ink/10 transition-colors"
           aria-label="Cancel reset"
         >
           Cancel
@@ -564,7 +561,7 @@ function ProgressDots({ count, completed }) {
 }
 
 // ═══════════════════════════════════════════════════════════
-//  GuidanceCard — per-round tip + dua on frosted glass
+//  GuidanceCard — per-round tip + dua (dark green stage card)
 // ═══════════════════════════════════════════════════════════
 
 function GuidanceCard({ mode, count }) {
@@ -573,20 +570,41 @@ function GuidanceCard({ mode, count }) {
   const tip = t(`tawaf.tip.${mode}.${idx + 1}`, TIPS[mode][idx]);
 
   return (
-    <div className="mx-auto max-w-sm rounded-2xl border border-ink/10 bg-white px-5 py-4 text-center shadow-sm">
-      <p className="font-mono text-[11px] uppercase tracking-widest text-emerald">
-        {mode === "tawaf" ? "Circuit" : "Round"} {idx + 1} / {CIRCUITS_TOTAL}
+    <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border border-gold/40 bg-forest p-5 shadow-xl shadow-forest/30">
+      {/* Corner glow */}
+      <div
+        className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full opacity-60"
+        style={{ background: "radial-gradient(circle, rgba(233,165,129,0.30) 0%, rgba(233,165,129,0) 70%)" }}
+        aria-hidden="true"
+      />
+
+      {/* Number + label */}
+      <div className="relative flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold-soft/70 font-mono text-sm text-gold-soft">
+          {String(idx + 1).padStart(2, "0")}
+        </span>
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sand/80">
+          {mode === "tawaf" ? "Circuit" : "Round"} {idx + 1} / {CIRCUITS_TOTAL}
+        </p>
+      </div>
+
+      {/* Tip */}
+      <p className="relative mt-3 font-display text-lg font-semibold leading-snug text-paper">
+        {tip}
       </p>
-      <p className="mt-2 text-sm text-ink/75 leading-relaxed">{tip}</p>
+
+      <div className="my-3 h-px w-full bg-gradient-to-r from-gold-soft/60 via-gold-soft/20 to-transparent" />
+
+      {/* Dua */}
       <p
         dir="rtl"
         lang="ar"
-        className="mt-3 text-[1.35rem] leading-[1.9] text-ink"
+        className="relative text-[1.35rem] leading-[1.9] text-gold-soft"
         style={{ fontFamily: "'Amiri', 'Scheherazade New', serif" }}
       >
         {DUA_AR}
       </p>
-      <p className="mt-1 text-xs text-ink/55 leading-relaxed">{DUA_EN}</p>
+      <p className="relative mt-1 text-xs leading-relaxed text-paper/75">{DUA_EN}</p>
     </div>
   );
 }
@@ -600,7 +618,6 @@ export default function TawafCounter() {
   const { user } = useAuth();
   const { addAlert } = useAlert();
   const navigate = useNavigate();
-  const prefersReduced = useReducedMotion();
   const userId = user?._id || user?.id;
 
   // ── State ──
@@ -765,13 +782,11 @@ export default function TawafCounter() {
   if (initialLoading) {
     return (
       <PageShell
-        backgrounds={BG}
-        maxWidth="max-w-md"
+        fit
         eyebrow="طواف · Tawaf"
         title={t("tawaf.title", "Counter")}
-        panelClass="bg-[#d3d7d3] border-white/40"
       >
-        <div className="flex items-center justify-center min-h-[30vh]">
+        <div className="flex flex-1 items-center justify-center">
           <svg width="48" height="48" viewBox="0 0 48 48" className="animate-spin" aria-hidden="true">
             <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(79, 111, 82, 0.12)" strokeWidth="3" />
             <circle cx="24" cy="24" r="20" fill="none" stroke="var(--emerald)" strokeWidth="3" strokeDasharray="126" strokeDashoffset="90" strokeLinecap="round" />
@@ -787,8 +802,7 @@ export default function TawafCounter() {
 
   return (
     <PageShell
-      backgrounds={BG}
-      maxWidth="max-w-md"
+      fit
       eyebrow="طواف · Tawaf"
       title={t("tawaf.title", "Counter")}
       subtitle={
@@ -796,9 +810,8 @@ export default function TawafCounter() {
           ? t("tawaf.tawafSubtitle", "Tap each circuit around the Kaaba")
           : t("tawaf.saiSubtitle", "Tap each round between Safa and Marwah")
       }
-      panelClass="bg-[#d3d7d3] border-white/40" // solid grey panel: change the colour here
     >
-    <div>
+    <div className="flex min-h-0 flex-1 flex-col">
       <style>{`
         @keyframes tawaf-seg-flash {
           0%   { opacity: 1;  filter: drop-shadow(0 0 8px #E8C46A) drop-shadow(0 0 16px #BF5B32); }
@@ -811,7 +824,7 @@ export default function TawafCounter() {
       `}</style>
 
       {/* ── Mode selector ── */}
-      <div className="mb-8">
+      <div className="mb-3 shrink-0">
         <SlidingPill
           options={[
             { key: "tawaf", label: "Tawaf" },
@@ -825,7 +838,7 @@ export default function TawafCounter() {
 
       {/* ── Error ── */}
       {error && (
-        <div className="mb-6 rounded-xl border border-clay-alert/20 bg-clay-alert/5 px-5 py-3 text-sm text-clay-alert text-center flex items-center justify-center gap-2">
+        <div className="mb-3 shrink-0 rounded-xl border border-clay-alert/30 bg-clay-alert/10 px-5 py-2 text-sm text-clay-alert text-center flex items-center justify-center gap-2">
           <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126z" />
           </svg>
@@ -833,89 +846,103 @@ export default function TawafCounter() {
         </div>
       )}
 
-      {/* ── Main ring ── */}
-      <div className="flex flex-col items-center mb-8">
-        <TactileRing
-          count={count}
-          onTap={handleTap}
-          loading={loading}
-          completed={completed}
-        />
+      {/* ── Two balanced halves (fill the rest of the container) ── */}
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
 
-        {/* Hint text below ring */}
-        {!completed && (
-          <p className="text-xs font-mono text-ink/45 mt-4 text-center">
-            {canTap
-              ? t("tawaf.tapHint", "Tap the ring to count")
-              : t("tawaf.loadingHint", "Saving…")}
-          </p>
-        )}
-      </div>
+        {/* LEFT — the counter */}
+        <div className="flex min-h-0 flex-col items-center justify-center rounded-2xl border border-gold/40 bg-[#FFFCF5] px-4 py-4 shadow-md sm:px-8">
+          <TactileRing
+            count={count}
+            onTap={handleTap}
+            loading={loading}
+            completed={completed}
+          />
 
-      {/* ── Progress dots ── */}
-      <div className="mb-8">
-        <ProgressDots count={count} completed={completed} />
-      </div>
+          {/* Hint text below ring */}
+          {!completed && (
+            <p className="mt-3 text-center font-mono text-xs text-ink/50">
+              {canTap
+                ? t("tawaf.tapHint", "Tap the ring to count")
+                : t("tawaf.loadingHint", "Saving…")}
+            </p>
+          )}
 
-      {/* ── Per-round guidance + dua ── */}
-      {!completed && (
-        <div className="mb-8">
-          <GuidanceCard mode={mode} count={count} />
+          {/* Progress dots */}
+          <div className="mt-4">
+            <ProgressDots count={count} completed={completed} />
+          </div>
+
+          {/* Action buttons */}
+          <div className="mt-4 flex items-center justify-center gap-4">
+            <button
+              onClick={handleUndo}
+              disabled={!canUndo}
+              className="inline-flex items-center gap-1.5 rounded-full border border-forest/30 bg-white px-5 py-1.5 text-sm font-medium text-forest hover:border-forest disabled:cursor-not-allowed disabled:opacity-30 transition-all duration-200"
+              aria-label="Undo last count"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+              </svg>
+              {t("tawaf.undo", "Undo")}
+            </button>
+
+            <button
+              onClick={handleResetRequest}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-full border border-clay-alert/40 bg-white px-5 py-1.5 text-sm font-medium text-clay-alert hover:border-clay-alert disabled:cursor-not-allowed disabled:opacity-30 transition-all duration-200"
+              aria-label="Reset counter"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+              </svg>
+              {t("tawaf.reset", "Reset")}
+            </button>
+          </div>
+
+          {/* Confirm reset (GSAP-animated, not browser confirm) */}
+          <div className="mt-3 w-full max-w-xs">
+            <ConfirmReset
+              mode={mode}
+              visible={showResetConfirm}
+              onConfirm={handleConfirmReset}
+              onCancel={handleCancelReset}
+            />
+          </div>
         </div>
-      )}
 
-      {/* ── Completion message ── */}
-      {completed && (
-        <div className="mb-8">
-          <CompletionMessage mode={mode} onContinue={handleContinueGuide} />
+        {/* RIGHT — guidance + stats */}
+        <div className="flex min-h-0 flex-col gap-4">
+          <div className="min-h-0 flex-1">
+            {completed ? (
+              <div className="flex h-full items-center justify-center rounded-2xl border border-gold/40 bg-[#FFFCF5] px-6 py-4 shadow-md">
+                <CompletionMessage mode={mode} onContinue={handleContinueGuide} />
+              </div>
+            ) : (
+              <GuidanceCard mode={mode} count={count} />
+            )}
+          </div>
+
+          {/* Stats */}
+          <div className="shrink-0 rounded-2xl border border-gold/40 bg-[#FFFCF5] px-6 py-3 shadow-md">
+            <div className="grid grid-cols-2 divide-x divide-forest/15 text-center">
+              <div>
+                <p className="font-display text-3xl font-semibold leading-none text-forest">{count}</p>
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/55">
+                  {mode === "tawaf" ? "Circuits done" : "Rounds done"}
+                </p>
+              </div>
+              <div>
+                <p className="font-display text-3xl font-semibold leading-none text-gold">
+                  {Math.max(CIRCUITS_TOTAL - count, 0)}
+                </p>
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/55">
+                  Remaining
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-      )}
-
-      {/* ── Action buttons ── */}
-      <div className="flex items-center justify-center gap-4 mt-2">
-        {/* Undo */}
-        <button
-          onClick={handleUndo}
-          disabled={!canUndo}
-          className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-ink/60 hover:text-ink hover:border-ink/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200"
-          aria-label="Undo last count"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
-          </svg>
-          {t("tawaf.undo", "Undo")}
-        </button>
-
-        {/* Reset */}
-        <button
-          onClick={handleResetRequest}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-full border border-clay-alert/20 bg-white px-4 py-2 text-sm font-medium text-clay-alert/80 hover:text-clay-alert hover:border-clay-alert/40 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-200"
-          aria-label="Reset counter"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
-          </svg>
-          {t("tawaf.reset", "Reset")}
-        </button>
       </div>
-
-      {/* ── Confirm reset (GSAP-animated, not browser confirm) ── */}
-      <div className="mt-4 max-w-xs mx-auto">
-        <ConfirmReset
-          mode={mode}
-          visible={showResetConfirm}
-          onConfirm={handleConfirmReset}
-          onCancel={handleCancelReset}
-        />
-      </div>
-
-      {/* ── Info ── */}
-      <p className="mt-10 text-xs text-ink/45 text-center leading-relaxed font-mono max-w-xs mx-auto">
-        {mode === "tawaf"
-          ? t("tawaf.tawafInfo", "Tawaf consists of 7 circuits around the Kaaba.")
-          : t("tawaf.saiInfo", "Sa'i consists of 7 rounds between Safa and Marwah.")}
-      </p>
     </div>
     </PageShell>
   );

@@ -11,6 +11,26 @@ import {
 } from "../../components/AdminResourceTable";
 import AdminResourceForm from "../../components/AdminResourceForm";
 
+// ── Edit form fields (defined outside the component so the array is stable) ──
+const formFields = [
+  {
+    name: "ritualType", label: "Show in (Hajj / Umrah card)", type: "select",
+    options: [
+      { value: "both", label: "Hajj & Umrah" },
+      { value: "hajj", label: "Hajj only" },
+      { value: "umrah", label: "Umrah only" },
+    ],
+  },
+  { name: "relatedLocation", label: "Related Location", placeholder: "e.g. Masjid al-Haram" },
+  { name: "relatedRitualStep", label: "Related Ritual Step", placeholder: "e.g. Tawaf" },
+  { name: "textAr", label: "Arabic Text", type: "textarea", rows: 3, placeholder: "Arabic dua text…" },
+  { name: "textEn", label: "English Translation", type: "textarea", rows: 3, placeholder: "English translation…" },
+  { name: "textUr", label: "Urdu Translation", type: "textarea", rows: 2, placeholder: "Urdu translation…" },
+];
+
+const EXTRA_FIELDS = ["audioUrl"];
+const ADD_DEFAULTS = { ritualType: "both" };
+
 export default function AdminDuas() {
   const { t } = useTranslation();  const { addAlert: showAlert } = useAlert();
   const [duas, setDuas] = useState([]);
@@ -73,22 +93,6 @@ export default function AdminDuas() {
     } finally { setDeleting(false); }
   };
 
-  // ── Edit form fields ──
-  const formFields = [
-    {
-      name: "ritualType", label: "Show in (Hajj / Umrah card)", type: "select",
-      options: [
-        { value: "both", label: "Hajj & Umrah" },
-        { value: "hajj", label: "Hajj only" },
-        { value: "umrah", label: "Umrah only" },
-      ],
-    },
-    { name: "relatedLocation", label: "Related Location", placeholder: "e.g. Masjid al-Haram" },
-    { name: "relatedRitualStep", label: "Related Ritual Step", placeholder: "e.g. Tawaf" },
-    { name: "textAr", label: "Arabic Text", type: "textarea", rows: 3, placeholder: "Arabic dua text…" },
-    { name: "textEn", label: "English Translation", type: "textarea", rows: 3, placeholder: "English translation…" },
-    { name: "textUr", label: "Urdu Translation", type: "textarea", rows: 2, placeholder: "Urdu translation…" },
-  ];
 
   return (
     <div>
@@ -123,7 +127,8 @@ export default function AdminDuas() {
               <h3 className="font-display text-base font-semibold text-ink mb-4">New Dua</h3>
               <AdminResourceForm
                 fields={formFields}
-                initialData={{ ritualType: "both" }}
+                initialData={ADD_DEFAULTS}
+                extraFields={EXTRA_FIELDS}
                 onSave={handleSave}
                 onCancel={() => setEditing(null)}
                 saving={saving === "add"}
@@ -213,6 +218,7 @@ export default function AdminDuas() {
                     <AdminResourceForm
                       fields={formFields}
                       initialData={dua}
+                      extraFields={EXTRA_FIELDS}
                       onSave={handleSave}
                       onCancel={() => setEditing(null)}
                       saving={saving === dua._id}

@@ -2,131 +2,85 @@ require("dotenv").config({ path: require("path").join(__dirname, "../../.env") }
 const mongoose = require("mongoose");
 const EmergencyContact = require("../models/EmergencyContact");
 
+/**
+ * Verified against official / reputable sources:
+ *  - Saudi emergency numbers (911 / 999 / 997 / 998 / 993)
+ *  - Ministry of Hajj & Umrah Pilgrim Care Center (1966, +966920002814)
+ *  - Ministry of Health call centre (937)
+ *  - Pakistan Ministry of Foreign Affairs / Consulate General Jeddah
+ * Re-check numbers before each Hajj season.
+ */
 const contacts = [
-  // ── Medical ──
+  // ── Emergency helplines ──
   {
-    name: "Makkah Medical Center (Al-Noor Specialist Hospital)",
-    category: "medical",
-    phoneNumber: "+966125453000",
-    region: "Makkah",
-  },
-  {
-    name: "King Abdulaziz Hospital Makkah",
-    category: "medical",
-    phoneNumber: "+966125568000",
-    region: "Makkah",
-  },
-  {
-    name: "Hira General Hospital",
-    category: "medical",
-    phoneNumber: "+966125261515",
-    region: "Makkah",
-  },
-  {
-    name: "Mina Emergency Clinic",
-    category: "medical",
-    phoneNumber: "+966125202020",
-    region: "Mina",
-  },
-  {
-    name: "Arafat Field Hospital",
-    category: "medical",
-    phoneNumber: "+966125303030",
-    region: "Arafat",
-  },
-  {
-    name: "Muzdalifah Emergency Post",
-    category: "medical",
-    phoneNumber: "+966125404040",
-    region: "Muzdalifah",
-  },
-  {
-    name: "Madinah Maternity & Children's Hospital",
-    category: "medical",
-    phoneNumber: "+966148478888",
-    region: "Madinah",
-  },
-  {
-    name: "Ohud Hospital Madinah",
-    category: "medical",
-    phoneNumber: "+966148232000",
-    region: "Madinah",
-  },
-
-  // ── Helplines ──
-  {
-    name: "Saudi Red Crescent (Emergency Ambulance)",
+    name: "Unified Emergency (Police · Ambulance · Fire)",
     category: "helpline",
-    phoneNumber: "997",
-    region: "Saudi Arabia (nationwide)",
+    phoneNumber: "911",
+    region: "Makkah · Madinah · Riyadh · Eastern Province",
   },
   {
-    name: "Saudi Police Emergency",
+    name: "Police",
     category: "helpline",
     phoneNumber: "999",
     region: "Saudi Arabia (nationwide)",
   },
   {
-    name: "Saudi Civil Defense (Fire / Rescue)",
+    name: "Civil Defense (Fire & Rescue)",
     category: "helpline",
     phoneNumber: "998",
     region: "Saudi Arabia (nationwide)",
   },
   {
-    name: "Highway Security / Traffic Police",
+    name: "Traffic Police (Accidents)",
     category: "helpline",
     phoneNumber: "993",
     region: "Saudi Arabia (nationwide)",
   },
   {
-    name: "Hajj & Umrah Ministry Hotline",
+    name: "Pilgrim Care Center — Ministry of Hajj & Umrah",
     category: "helpline",
-    phoneNumber: "+966920002897",
+    phoneNumber: "1966",
+    region: "24/7 · 11 languages · from a Saudi SIM",
+  },
+  {
+    name: "Pilgrim Care Center — International",
+    category: "helpline",
+    phoneNumber: "+966920002814",
+    region: "24/7 · from any phone, including abroad",
+  },
+
+  // ── Medical ──
+  {
+    name: "Saudi Red Crescent — Ambulance",
+    category: "medical",
+    phoneNumber: "997",
     region: "Saudi Arabia (nationwide)",
   },
   {
-    name: "Lost Pilgrims Assistance (Tawaf Centers)",
-    category: "helpline",
-    phoneNumber: "1966",
-    region: "Makkah & Madinah",
+    name: "Ministry of Health — Health Call Center",
+    category: "medical",
+    phoneNumber: "937",
+    region: "24/7 · multilingual health support",
   },
 
-  // ── Embassies (placeholders) ──
+  // ── Embassies & consulates (Pakistan) ──
   {
-    name: "US Consulate – Jeddah",
+    name: "Consulate General of Pakistan — Jeddah",
     category: "embassy",
-    phoneNumber: "+966122208888",
-    region: "Jeddah",
+    phoneNumber: "+966126691046",
+    region: "Jeddah · serves Makkah & Madinah · Sun–Thu 8am–4pm",
   },
   {
-    name: "UK Embassy – Riyadh",
+    name: "Embassy of Pakistan — Riyadh (Helpline)",
     category: "embassy",
-    phoneNumber: "+966114892300",
-    region: "Riyadh",
+    phoneNumber: "+966114887272",
+    region: "Riyadh · Diplomatic Quarter",
   },
   {
-    name: "Canadian Embassy – Riyadh",
+    name: "Embassy of Pakistan — Riyadh (Main line)",
     category: "embassy",
-    phoneNumber: "+966114322000",
-    region: "Riyadh",
-  },
-  {
-    name: "Australian Embassy – Riyadh",
-    category: "embassy",
-    phoneNumber: "+966114359400",
-    region: "Riyadh",
-  },
-  {
-    name: "Indian Embassy – Riyadh",
-    category: "embassy",
-    phoneNumber: "+966114887700",
-    region: "Riyadh",
-  },
-  {
-    name: "Pakistan Embassy – Riyadh",
-    category: "embassy",
-    phoneNumber: "+966114887977",
-    region: "Riyadh",
+    phoneNumber: "+966114884111",
+    region: "Riyadh · Diplomatic Quarter",
   },
 ];
 

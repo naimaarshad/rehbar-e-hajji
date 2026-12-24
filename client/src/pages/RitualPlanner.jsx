@@ -10,9 +10,6 @@ import { RevealText, MagneticButton } from "../components/animations";
 import useReducedMotion from "../hooks/useReducedMotion";
 import PageShell from "../components/PageShell";
 
-// Change the photo here (blur: px, pos: CSS background-position)
-const BG = { default: { src: "/public/images/makkah-clock-tower.jpg", blur: 2, pos: "center 40%" } };
-
 // ═══════════════════════════════════════════════════════
 //  PlanLoading — percentage counter + thin bar
 //  Visually rhymes with SitePreloader at smaller scale
@@ -242,16 +239,10 @@ function PlanStepCard({ step, index, isActive }) {
           >
             {index + 1}
           </span>
-          <RevealText
-            as="h3"
-            mode="words"
-            stagger={0.03}
-            duration={0.35}
-            threshold={0.2}
-            className="font-display text-lg lg:text-xl font-semibold text-ink leading-tight"
-          >
+          {/* Plain heading: a scroll-triggered text reveal never fires inside the scrolling result panel */}
+          <h3 className="font-display text-lg lg:text-xl font-semibold text-ink leading-tight">
             {step.stepName}
-          </RevealText>
+          </h3>
         </div>
 
         {/* Date */}
@@ -276,7 +267,7 @@ function PlanStepCard({ step, index, isActive }) {
                 willChange: "transform, opacity, filter",
               }}
             >
-              <p className="text-sm text-ink/65 leading-relaxed">{step.notes}</p>
+              <p className="text-sm text-ink/65 leading-relaxed whitespace-pre-line">{step.notes}</p>
             </div>
           </div>
         )}
@@ -326,13 +317,16 @@ function MiniProgress({ current, total }) {
 //  Shared styling
 // ═══════════════════════════════════════════════════════
 
-const labelBase = "block text-sm font-medium text-ink/60 mb-1.5";
+const labelBase = "block text-sm font-medium text-ink/70 mb-1";
 const inputBase =
-  "w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all duration-200";
+  "w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-emerald/30 focus:border-emerald transition-all duration-200";
 
 function ToggleGroup({ options, value, onChange }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div
+      className="grid gap-2"
+      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+    >
       {options.map((opt) => {
         const selected = value === opt.value;
         return (
@@ -340,7 +334,7 @@ function ToggleGroup({ options, value, onChange }) {
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`rounded-xl border-2 p-4 text-center transition-all duration-200 ${
+            className={`rounded-xl border-2 px-2 py-2.5 text-center transition-all duration-200 ${
               selected
                 ? "border-emerald bg-emerald/5 shadow-sm"
                 : "border-ink/10 bg-paper hover:border-emerald/30 hover:bg-emerald/[0.02]"
@@ -614,12 +608,8 @@ export default function RitualPlanner() {
   // ════════════════════════════════════════════════════
 
   return (
-    <PageShell
-      backgrounds={BG}
-      maxWidth="max-w-4xl"
-      panelClass="bg-[#d3d7d3] border-white/40" // solid grey panel: change the colour here
-    >
-    <div ref={containerRef}>
+    <PageShell fit>
+    <div ref={containerRef} className="min-h-0 flex-1">
       {/* ── FORM PANEL ── */}
       <div
         ref={formPanelRef}
@@ -629,15 +619,16 @@ export default function RitualPlanner() {
           willChange: "transform, opacity",
         }}
         key="form-panel"
+        className="lg:h-full"
       >
-        <div className="mb-8">
+        <div className="mb-3">
           <RevealText
             as="h1"
             mode="words"
             stagger={0.04}
             duration={0.6}
             threshold={0.1}
-            className="font-display text-3xl lg:text-5xl font-semibold text-ink leading-tight"
+            className="font-display text-2xl lg:text-3xl font-semibold text-ink leading-tight"
           >
             {t("planner.title", "Your Pilgrimage Plan")}
           </RevealText>
@@ -647,7 +638,7 @@ export default function RitualPlanner() {
             stagger={0.03}
             duration={0.5}
             threshold={0.1}
-            className="text-sm text-ink/50 mt-3 font-mono"
+            className="text-xs text-ink/60 mt-1 font-mono"
           >
             {t(
               "planner.subtitle",
@@ -657,7 +648,7 @@ export default function RitualPlanner() {
         </div>
 
         {error && (
-          <div className="mb-6 rounded-xl border border-clay-alert/20 bg-clay-alert/5 px-5 py-3 text-sm text-clay-alert flex items-start gap-3">
+          <div className="mb-3 rounded-xl border border-clay-alert/20 bg-clay-alert/5 px-5 py-2 text-sm text-clay-alert flex items-start gap-3">
             <svg
               className="w-5 h-5 flex-shrink-0 mt-0.5"
               fill="none"
@@ -676,13 +667,13 @@ export default function RitualPlanner() {
           </div>
         )}
 
-        <div className="rounded-2xl border border-ink/10 bg-sand/40 p-6 lg:p-8">
+        <div className="rounded-2xl border border-gold/40 bg-[#FFFCF5] p-4 lg:p-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSubmit();
             }}
-            className="space-y-6"
+            className="grid gap-4 lg:grid-cols-2 lg:gap-x-8"
           >
             <div ref={(el) => (fieldsRef.current[0] = el)}>
               <label className={labelBase}>
@@ -783,7 +774,7 @@ export default function RitualPlanner() {
               />
             </div>
 
-            <div ref={submitRef}>
+            <div ref={submitRef} className="lg:col-span-2">
               <MagneticButton
                 as="button"
                 type="submit"
@@ -819,9 +810,10 @@ export default function RitualPlanner() {
           willChange: "transform, opacity",
         }}
         key="result-panel"
+        className="lg:h-full lg:overflow-y-auto lg:pr-1"
       >
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-3">
           <h1 className="font-display text-3xl lg:text-4xl font-semibold text-ink leading-tight">
             {t("planner.yourPlan", "Your Personalised Plan")}
           </h1>
@@ -838,7 +830,7 @@ export default function RitualPlanner() {
         {/* Edit & Regenerate */}
         <button
           onClick={handleEdit}
-          className="mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-ink/15 text-sm text-ink/60 hover:text-emerald hover:border-emerald/30 hover:bg-emerald/5 transition-all duration-200"
+          className="mb-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-ink/15 text-sm text-ink/60 hover:text-emerald hover:border-emerald/30 hover:bg-emerald/5 transition-all duration-200"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
             <path

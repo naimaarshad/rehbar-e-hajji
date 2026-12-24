@@ -40,6 +40,46 @@ const STOPWORDS = new Set([
   "إليها","بينما","حيث","أين","كيف","متى","كم","لماذا",
 ]);
 
+// ── Spelling variants → one standard spelling ──
+const ALIASES = {
+  kabah: "kaaba", kaba: "kaaba", kabba: "kaaba", kaabah: "kaaba",
+  umra: "umrah", umrahs: "umrah", haj: "hajj", hadj: "hajj",
+  tawaaf: "tawaf", tawwaf: "tawaf", tawaff: "tawaf",
+  ihraam: "ihram", ehram: "ihram", ihrams: "ihram",
+  mecca: "makkah", makka: "makkah", mekka: "makkah",
+  medina: "madinah", madina: "madinah",
+  arafah: "arafat", muzdelifa: "muzdalifah", muzdalifa: "muzdalifah",
+  safa: "safa", marwah: "marwa",
+  zamzam: "zamzam", zam: "zamzam",
+};
+
+/** Very light English stemmer: circling / circled / circles / circle → "circl". */
+function stem(word) {
+  if (!/^[a-z]+$/.test(word) || word.length <= 4) return word;
+  let w = word;
+  if (w.endsWith("ing") && w.length > 5) w = w.slice(0, -3);
+  else if (w.endsWith("ed") && w.length > 4) w = w.slice(0, -2);
+  else if (w.endsWith("es") && w.length > 4) w = w.slice(0, -2);
+  else if (w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+  if (w.endsWith("e") && w.length > 3) w = w.slice(0, -1);
+  return w;
+}
+
+/**
+ * Extra words added to the QUERY only, so everyday wording finds the right
+ * ritual. Keys are stemmed words, values are standard terms.
+ */
+const EXPANSIONS = {
+  circl: ["tawaf"], circumambulat: ["tawaf", "circl"], round: ["tawaf", "sai"],
+  haircut: ["halq", "taqsir"], shav: ["halq"], trim: ["taqsir"], hair: ["halq", "taqsir"],
+  ston: ["jamarat", "rami"], pebbl: ["jamarat", "rami"], throw: ["jamarat", "rami"],
+  sacrific: ["qurbani", "hady"], anim: ["qurbani", "hady"],
+  cloth: ["ihram"], dress: ["ihram"], wear: ["ihram"], garment: ["ihram"],
+  water: ["zamzam"], walk: ["sai"], run: ["sai"], hill: ["safa", "marwa"],
+  bath: ["ghusl"], intent: ["niyyah"], farewel: ["wada"], goodby: ["wada"],
+  talbiy: ["talbiyah"], pilgrimag: ["hajj", "umrah"],
+};
+
 // ── Tokenizer ──
 
 /**
@@ -69,8 +109,10 @@ function tokenize(text) {
   // Split on non-word characters (handles both Latin and Arabic)
   const raw = normalized.split(/[^a-zA-Z0-9\u0600-\u06FF]+/).filter(Boolean);
 
-  // Filter stopwords and single chars
-  return raw.filter((word) => word.length > 1 && !STOPWORDS.has(word));
+  // Filter stopwords and single chars, then standardise spelling and stem
+  return raw
+    .filter((word) => word.length > 1 && !STOPWORDS.has(word))
+    .map((word) => stem(ALIASES[word] || word));
 }
 
 /**
@@ -190,7 +232,17 @@ function computeTfIdf(tf, idf) {
 function search(query, entries, topK = 5) {
   if (!query || !entries || entries.length === 0) return [];
 
-  const queryTokens = tokenize(query);
+  let baseTokens = tokenize(query);
+  // "umrah"/"hajj" appear in almost every entry, so they carry little meaning
+  // when the question is clearly about a specific topic we have synonyms for
+  // ("what should I wear on umrah"), so drop them in that case.
+  const GENERIC = new Set(["umrah", "hajj", "umra"].map(stem));
+  const specific = baseTokens.filter((t) => !GENERIC.has(t));
+  if (specific.some((t) => EXPANSIONS[t])) baseTokens = specific;
+  const queryTokens = [...baseTokens];
+  for (const tok of baseTokens) {
+    for (const extra of EXPANSIONS[tok] || []) queryTokens.push(stem(extra));
+  }
 
   // Build document vectors (each entry becomes a weighted TF vector)
   const documentVectors = entries.map((entry) => {

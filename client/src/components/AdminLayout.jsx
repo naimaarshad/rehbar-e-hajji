@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { NavLink, useNavigate, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
-import { useSettings } from "../context/SettingsContext";
+import { PageBackdrop } from "./PageShell";
 
 /**
- * AdminLayout — fixed sidebar + top bar for the admin panel.
+ * AdminLayout — sidebar under the main site navbar, on the same green pattern
+ * background as the other pages. The main navbar is the only top bar on desktop.
  *
  * Sidebar nav links:
  *   Dashboard, Media Library, Rituals, Duas, Checklists,
@@ -115,10 +116,9 @@ const NAV_ITEMS = [
 
 // ── Sidebar component ──
 
-function Sidebar({ open, onClose }) {
+function Sidebar({ open, onClose, top }) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
-  const { settings } = useSettings();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -138,27 +138,17 @@ function Sidebar({ open, onClose }) {
       )}
 
       <aside
-        className={`fixed top-0 left-0 z-50 h-full w-64 bg-paper border-r border-ink/10 flex flex-col transition-transform duration-300 ease-out lg:translate-x-0 ${
+        style={{ top, height: `calc(100vh - ${top}px)` }}
+        className={`fixed left-0 z-50 w-64 bg-paper border-r border-ink/10 flex flex-col transition-transform duration-300 ease-out lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Logo area */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-ink/10">
-          <NavLink
-            to="/admin/dashboard"
-            onClick={onClose}
-            className="font-display text-xl font-bold tracking-tight text-emerald"
-          >
-            {settings.logoUrl ? (
-              <img src={settings.logoUrl} alt={settings.siteName} className="h-8 w-auto" />
-            ) : (
-              settings.siteName || "Rehbar-e-Hajji"
-            )}
-          </NavLink>
-          {/* Close button (mobile) */}
+        {/* Mobile header (the logo is already in the main navbar) */}
+        <div className="flex items-center justify-between px-5 py-3 border-b border-ink/10 lg:hidden">
+          <span className="text-xs font-mono text-ink/40 uppercase tracking-wider">Admin Panel</span>
           <button
             onClick={onClose}
-            className="lg:hidden p-1.5 rounded-lg hover:bg-ink/5 text-ink/40 hover:text-ink transition-colors"
+            className="p-1.5 rounded-lg hover:bg-ink/5 text-ink/40 hover:text-ink transition-colors"
             aria-label="Close sidebar"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -188,10 +178,10 @@ function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        {/* Bottom: admin info + logout */}
+        {/* Bottom: admin profile + logout */}
         <div className="border-t border-ink/10 px-4 py-3">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-8 h-8 rounded-full bg-emerald/10 flex items-center justify-center text-emerald font-bold text-xs flex-shrink-0">
+            <div className="w-9 h-9 rounded-full bg-emerald/10 flex items-center justify-center text-emerald font-bold text-sm flex-shrink-0">
               {user?.fullName?.charAt(0)?.toUpperCase() || "A"}
             </div>
             <div className="flex-1 min-w-0">
@@ -222,79 +212,62 @@ function Sidebar({ open, onClose }) {
 
 export default function AdminLayout() {
   const { t, i18n } = useTranslation();
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [navH, setNavH] = useState(64);
   const contentRef = useRef(null);
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
-
-  // Track route changes for the fade transition
-  // Using key prop on Outlet wrapper handles this
+  // Measure the main site navbar so the sidebar sits right under it
+  useEffect(() => {
+    const nav = document.querySelector("nav");
+    if (!nav) return;
+    const update = () => setNavH(Math.round(nav.getBoundingClientRect().height));
+    update();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(nav);
+    window.addEventListener("resize", update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   return (
     <div
-      className="min-h-screen bg-paper"
+      className="relative z-10 min-h-screen"
       dir={i18n.language === "ar" || i18n.language === "ur" ? "rtl" : "ltr"}
     >
-      {/* Sidebar */}
+      {/* Same green name-pattern background as the other pages */}
+      <PageBackdrop />
+
+      {/* Sidebar (under the main navbar) */}
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        top={navH}
       />
 
       {/* Main content area */}
       <div className="lg:ml-64 flex flex-col min-h-screen">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-ink/10">
-          <div className="flex items-center justify-between px-4 lg:px-6 h-14">
-            {/* Left: mobile hamburger + breadcrumb */}
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setSidebarOpen(true)}
-                className="lg:hidden p-2 rounded-lg hover:bg-ink/5 text-ink/50 hover:text-ink transition-colors"
-                aria-label="Open sidebar"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                </svg>
-              </button>
-              <span className="text-xs font-mono text-ink/30 uppercase tracking-wider hidden sm:block">
-                {t("admin.title", "Admin Panel")}
-              </span>
-            </div>
+        {/* Title bar: "Admin Panel" centred in green (hamburger only on mobile) */}
+        <div className="relative mt-4 lg:mt-6 rounded-2xl border border-gold/40 bg-paper px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="lg:hidden absolute start-3 top-1/2 -translate-y-1/2 p-2 rounded-lg hover:bg-ink/5 text-ink/60 hover:text-ink transition-colors"
+            aria-label="Open sidebar"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
+          <h1 className="text-center font-display text-xl lg:text-2xl font-semibold tracking-wide text-emerald">
+            {t("nav.admin", "Admin Panel")}
+          </h1>
+        </div>
 
-            {/* Right: admin name + logout */}
-            <div className="flex items-center gap-4">
-              <div className="hidden sm:flex items-center gap-2">
-                <div className="w-7 h-7 rounded-full bg-emerald/10 flex items-center justify-center text-emerald font-bold text-[10px]">
-                  {user?.fullName?.charAt(0)?.toUpperCase() || "A"}
-                </div>
-                <span className="text-sm font-medium text-ink">
-                  {user?.fullName || "Admin"}
-                </span>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-clay-alert hover:bg-clay-alert/5 transition-colors"
-                title="Logout"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                </svg>
-                <span className="hidden sm:inline">Logout</span>
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* Page content with fade transition */}
+        {/* Page content on an ivory panel so it stays readable on the pattern */}
         <main
           ref={contentRef}
-          className="flex-1 px-4 lg:px-8 py-6 lg:py-8 animate-fadeIn"
+          className="flex-1 my-4 rounded-3xl border border-gold/40 bg-paper px-4 lg:px-8 py-6 lg:py-8 shadow-[0_20px_60px_rgba(0,0,0,0.35)] animate-fadeIn"
         >
           <Outlet />
         </main>

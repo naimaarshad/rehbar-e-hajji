@@ -81,7 +81,7 @@ export default function CustomCursor() {
           ease: "power3.out",
         });
         gsap.to(ring, {
-          scale: 1.8,
+          scale: 1.6,
           borderColor: "var(--gold, #BF5B32)",
           duration: 0.35,
           ease: "power3.out",
@@ -136,10 +136,10 @@ export default function CustomCursor() {
         className="custom-cursor"
         style={{
           position: "fixed",
-          top: -4,
-          left: -4,
-          width: 8,
-          height: 8,
+          top: -2.5,
+          left: -2.5,
+          width: 5,
+          height: 5,
           borderRadius: "50%",
           backgroundColor: "var(--ink, #2A3528)",
           pointerEvents: "none",
@@ -154,10 +154,10 @@ export default function CustomCursor() {
         className="custom-cursor"
         style={{
           position: "fixed",
-          top: -16,
-          left: -16,
-          width: 32,
-          height: 32,
+          top: -10,
+          left: -10,
+          width: 20,
+          height: 20,
           borderRadius: "50%",
           border: "1.5px solid var(--emerald, #4F6F52)",
           pointerEvents: "none",

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useAlert } from "../components/Alert";
+import { useTranslation } from "react-i18next";
 import gsap from "gsap";
 import useReducedMotion from "../hooks/useReducedMotion";
 import { MagneticButton, RevealText } from "../components/animations";
@@ -16,6 +17,7 @@ import AuthVisualPanel from "../components/auth/AuthVisualPanel";
 // ═══════════════════════════════════════════
 
 export default function AuthFlow() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const prefersReduced = useReducedMotion();
@@ -114,7 +116,7 @@ export default function AuthFlow() {
                 onSwitch={() => transitionTo("register")}
                 onFocusField={setActiveField}
                 onSuccess={() => {
-                  addAlert("Login successful! Welcome back.", "success");
+                  addAlert(t("auth.loginSuccess"), "success");
                   navigate("/dashboard");
                 }}
               />
@@ -131,7 +133,7 @@ export default function AuthFlow() {
                 email={registerEmail}
                 onSwitch={() => transitionTo("register")}
                 onSuccess={() => {
-                  addAlert("Email verified!", "success");
+                  addAlert(t("auth.emailVerified"), "success");
                   exitToDashboard();
                 }}
               />
@@ -148,6 +150,7 @@ export default function AuthFlow() {
 // ═══════════════════════════════════════════
 
 function LoginPanel({ onSwitch, onFocusField, onSuccess }) {
+  const { t } = useTranslation();
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -162,7 +165,7 @@ function LoginPanel({ onSwitch, onFocusField, onSuccess }) {
       await login(email, password);
       onSuccess?.();
     } catch (err) {
-      setError(err.response?.data?.error || "Invalid email or password.");
+      setError(err.response?.data?.error || t("auth.invalidEmail"));
     } finally {
       setSubmitting(false);
     }
@@ -179,15 +182,15 @@ function LoginPanel({ onSwitch, onFocusField, onSuccess }) {
         threshold={0.01}
         className="typo-heading text-ink mb-1"
       >
-        Welcome back
+        {t("auth.welcomeBack")}
       </RevealText>
       <p className="typo-body text-ink/50 mb-8">
-        Continue your pilgrimage journey
+        {t("auth.loginSubtitle")}
       </p>
 
       <div className="mb-2">
         <FloatingInput
-          label="Email address"
+          label={t("auth.emailLabel")}
           type="email"
           name="email"
           value={email}
@@ -202,7 +205,7 @@ function LoginPanel({ onSwitch, onFocusField, onSuccess }) {
 
       <div className="mb-6">
         <FloatingInput
-          label="Password"
+          label={t("auth.passwordLabel")}
           type="password"
           name="password"
           value={password}
@@ -221,13 +224,13 @@ function LoginPanel({ onSwitch, onFocusField, onSuccess }) {
       )}
 
       <MagneticButton as="button" type="submit" disabled={submitting} className="btn-primary w-full py-3 text-base">
-        {submitting ? "Signing in…" : "Sign In"}
+        {submitting ? t("auth.loggingIn") : t("auth.logIn")}
       </MagneticButton>
 
       <p className="mt-6 text-center text-sm text-ink/50">
-        Don&apos;t have an account?{" "}
+        {t("auth.noAccount")}{" "}
         <button type="button" onClick={onSwitch} className="font-medium text-emerald hover:text-emerald/70 transition-colors underline underline-offset-2">
-          Create one
+          {t("auth.createOne")}
         </button>
       </p>
     </form>
@@ -248,6 +251,7 @@ const FIELDS_CONFIG = [
 ];
 
 function RegisterPanel({ onSwitch, onRegistered, onFocusField }) {
+  const { t } = useTranslation();
   const { register } = useAuth();
   const [form, setForm] = useState({
     fullName: "", email: "", phone: "", country: "", password: "", confirmPassword: "",
@@ -267,7 +271,7 @@ function RegisterPanel({ onSwitch, onRegistered, onFocusField }) {
     e.preventDefault();
     setError("");
     if (form.password !== form.confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t("auth.passwordsMatch"));
       return;
     }
     setSubmitting(true);
@@ -281,7 +285,7 @@ function RegisterPanel({ onSwitch, onRegistered, onFocusField }) {
       });
       onRegistered?.(form.email);
     } catch (err) {
-      setError(err.response?.data?.error || "Registration failed.");
+      setError(err.response?.data?.error || t("auth.registrationFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -299,16 +303,16 @@ function RegisterPanel({ onSwitch, onRegistered, onFocusField }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <h1 className="typo-heading text-ink mb-1">Create your account</h1>
+      <h1 className="typo-heading text-ink mb-1">{t("auth.createAccount")}</h1>
       <p className="typo-body text-ink/50 mb-8">
-        Begin your pilgrimage journey
+        {t("auth.registerSubtitle")}
       </p>
 
       <div className="space-y-1">
         {FIELDS_CONFIG.map((f, i) => (
           <div key={f.name} ref={(el) => { fieldsRef.current[i] = el; }}>
             <FloatingInput
-              label={f.label}
+              label={t(`auth.${f.name}Label`)}
               type={f.type}
               name={f.name}
               value={form[f.name]}
@@ -329,7 +333,7 @@ function RegisterPanel({ onSwitch, onRegistered, onFocusField }) {
             <PasswordStrengthBar strength={passwordStrength} />
           </div>
           <p className="text-xs text-ink/40 mt-1 font-mono">
-            {passwordStrength < 2 ? "Weak" : passwordStrength < 4 ? "Fair" : "Strong"}
+            {t(passwordStrength < 2 ? "auth.weak" : passwordStrength < 4 ? "auth.fair" : "auth.strong")}
           </p>
         </div>
       )}
@@ -341,13 +345,13 @@ function RegisterPanel({ onSwitch, onRegistered, onFocusField }) {
       )}
 
       <MagneticButton as="button" type="submit" disabled={submitting} className="btn-primary w-full py-3 text-base">
-        {submitting ? "Creating account…" : "Create Account"}
+        {submitting ? t("auth.creatingAccount") : t("auth.createAccountBtn")}
       </MagneticButton>
 
       <p className="mt-6 text-center text-sm text-ink/50">
-        Already have an account?{" "}
+        {t("auth.hasAccount")}{" "}
         <button type="button" onClick={onSwitch} className="font-medium text-emerald hover:text-emerald/70 transition-colors underline underline-offset-2">
-          Sign in
+          {t("auth.logInLink")}
         </button>
       </p>
     </form>
@@ -359,6 +363,7 @@ function RegisterPanel({ onSwitch, onRegistered, onFocusField }) {
 // ═══════════════════════════════════════════
 
 function VerifyPanel({ email, onSwitch, onSuccess }) {
+  const { t } = useTranslation();
   const { verifyEmail } = useAuth();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -406,7 +411,7 @@ function VerifyPanel({ email, onSwitch, onSuccess }) {
       await verifyEmail(displayEmail, code);
       onSuccess?.();
     } catch (err) {
-      setError(err.response?.data?.error || "Verification failed.");
+      setError(err.response?.data?.error || t("auth.verificationFailed"));
     } finally {
       setVerifying(false);
     }
@@ -420,16 +425,16 @@ function VerifyPanel({ email, onSwitch, onSuccess }) {
 
   return (
     <form onSubmit={handleVerify} noValidate>
-      <h1 className="typo-heading text-ink mb-1">Check your inbox</h1>
+      <h1 className="typo-heading text-ink mb-1">{t("auth.checkInbox")}</h1>
       <p className="typo-body text-ink/50 mb-8">
-        Enter the code we sent to{" "}
+        {t("auth.verifySentTo")}{" "}
         <span className="font-medium text-emerald">{displayEmail}</span>
       </p>
 
       <div className="mb-6">
         <CodeInput value={code} onChange={(v) => { setCode(v); setError(""); }} disabled={verifying} autoFocus />
         <p className="text-xs text-ink/40 text-center mt-3 font-mono">
-          Mock code: <span className="text-emerald font-semibold">123456</span>
+          {t("auth.mockCode")}: <span className="text-emerald font-semibold">123456</span>
         </p>
       </div>
 
@@ -440,7 +445,7 @@ function VerifyPanel({ email, onSwitch, onSuccess }) {
       )}
 
       <MagneticButton as="button" type="submit" disabled={verifying || code.length < 6} className="btn-primary w-full py-3 text-base">
-        {verifying ? "Verifying…" : "Verify & Continue"}
+        {verifying ? t("auth.verifying") : t("auth.verifyBtn")}
       </MagneticButton>
 
       {/* Resend with countdown ring */}
@@ -460,19 +465,19 @@ function VerifyPanel({ email, onSwitch, onSuccess }) {
                 style={{ willChange: "stroke-dashoffset" }}
               />
             </svg>
-            <span className="font-mono text-xs">Resend in {resendCount}s</span>
+            <span className="font-mono text-xs">{t("auth.resendIn", { count: resendCount })}</span>
           </div>
         ) : (
           <button type="button" onClick={handleResend} className="text-sm font-medium text-emerald hover:text-emerald/70 transition-colors underline underline-offset-2">
-            Resend code
+            {t("auth.resend")}
           </button>
         )}
       </div>
 
       <p className="mt-6 text-center text-sm text-ink/50">
-        Wrong email?{" "}
+        {t("auth.wrongEmail")}{" "}
         <button type="button" onClick={onSwitch} className="font-medium text-emerald hover:text-emerald/70 transition-colors underline underline-offset-2">
-          Go back
+          {t("auth.goBack")}
         </button>
       </p>
     </form>

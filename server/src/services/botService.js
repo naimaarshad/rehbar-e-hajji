@@ -6,19 +6,42 @@
  *   - KnowledgeEntry model  (the training data)
  *   - BotConfig model       (system prompt, thresholds, etc.)
  *   - ChatLog model         (conversation logging)
- *   - textSearch library    (dependency-free TF-IDF retrieval)
- *   - aiClient              (optional LLM wrapper; returns null on failure)
+ *   - semanticSearch library (meaning-based + TF-IDF retrieval)
+ *   - aiClient              (our fine-tuned model; returns null on failure)
  *
  * The key function is `answerQuestion()` which implements the retrieval-
- * grounded pipeline: retrieve → threshold → (LLM naturalize or extractive
- * fallback) → log → return.
+ * (RAG) pipeline: retrieve → LLM answers from the retrieved entries (extractive
+ * fallback if the AI is unavailable) → log → return.
  */
 
 const KnowledgeEntry = require("../models/KnowledgeEntry");
 const BotConfig = require("../models/BotConfig");
 const ChatLog = require("../models/ChatLog");
-const { search } = require("../lib/textSearch");
+const { hybridSearch } = require("../lib/semanticSearch");
 const { naturalizeAnswer } = require("./aiClient");
+
+
+// ── Men/women pairs ──
+// Some entries come as a men + women pair ("What should men wear in ihram?" /
+// "What should women wear in ihram?"). If the pilgrim did not say which one they
+// are, the answer must cover both instead of silently picking one.
+const GENDER_WORDS = /\b(men|man|male|brother|brothers|women|woman|female|lady|ladies|sister|sisters|girl|boy)\b/i;
+
+function genderPairAnswer(question, hits) {
+  if (GENDER_WORDS.test(question) || hits.length < 2) return null;
+  const norm = (q) => String(q).toLowerCase().replace(/\b(women|woman|men|man)\b/g, "X").replace(/\s+/g, " ").trim();
+  const isWomen = (q) => /\b(women|woman)\b/i.test(q);
+  const isMen = (q) => /\b(men|man)\b/i.test(q);
+  const top = hits[0].entry;
+  if (!isWomen(top.question) && !isMen(top.question)) return null;
+  const partner = hits.slice(1).find(
+    (h) => norm(h.entry.question) === norm(top.question) && isWomen(h.entry.question) !== isWomen(top.question)
+  );
+  if (!partner) return null;
+  const men = isMen(top.question) ? top : partner.entry;
+  const women = isWomen(top.question) ? top : partner.entry;
+  return `For men: ${men.answer}\n\nFor women: ${women.answer}`;
+}
 
 // ── CRUD for Knowledge Entries ──
 
@@ -197,26 +220,19 @@ async function updateConfig(updates) {
 // ── Core Pipeline ──
 
 /**
- * Answer a question using the retrieval-grounded pipeline.
+ * Answer a question using the AI (RAG) pipeline.
  *
- * Pipeline steps:
  *   1. Load all active KnowledgeEntry documents + BotConfig.
- *   2. Run textSearch.search(question, entries, 5) — TF-IDF retrieval.
- *   3. If no matches or best score < config.matchThreshold:
- *        → Log ChatLog with usedFallback=true.
- *        → Return { answer: config.fallbackMessage, matched: [], usedFallback: true }.
- *   4. Take all matches >= matchThreshold, call aiClient.naturalizeAnswer().
- *   5. If LLM returns text → mode='llm-grounded'.
- *      If LLM returns null  → use best match's answer verbatim → mode='extractive'.
- *   6. Log ChatLog with matched entry IDs and usedFallback=false.
- *   7. Return { answer, matched: [...], usedFallback: false, mode }.
- *
- * This function never calls an LLM without grounding in retrieved content,
- * and never returns a confident-sounding answer when nothing matched — it
- * uses the configured fallbackMessage instead.
- *
- * @param {{ question: string, userId?: string }} params
- * @returns {Promise<{ answer: string, matched: Array<{ id: string, question: string, score: number }>, usedFallback: boolean, mode?: string }>}
+ *   2. Retrieve the most relevant entries (TF-IDF + cosine similarity).
+ *   3. Send the question + those entries to the LLM (aiClient), which
+ *      understands the question and writes the answer from them.
+ *        - strong matches (score >= matchThreshold) → mode "llm-grounded"
+ *        - only weak/no matches → the LLM still answers, but only from
+ *          well-established knowledge and its scope rules → mode "llm-general"
+ *   4. If the AI is unavailable (no key / error / timeout):
+ *        - strong match  → return the best entry verbatim → mode "extractive"
+ *        - no match      → return the configured fallbackMessage
+ *   5. Log the interaction in ChatLog and return.
  */
 async function answerQuestion({ question, userId }) {
   // ── 1. Load active entries + config ──
@@ -225,40 +241,38 @@ async function answerQuestion({ question, userId }) {
     getConfig(),
   ]);
 
-  // ── 2. TF-IDF retrieval ──
-  const results = search(question, entries, 5);
-
-  // ── 3. Threshold check ──
+  // ── 2. Retrieval ──
+  // Meaning-based + word-based search (falls back to word-based if the embedding model is off)
+  const results = await hybridSearch(question, entries, 5);
   const threshold = config.matchThreshold ?? 0.12;
-  const aboveThreshold = results.filter((r) => r.score >= threshold);
+  const aboveThreshold = results.filter((r) => r.semantic !== undefined || r.score >= threshold);
 
-  if (aboveThreshold.length === 0) {
-    // No strong match — log fallback and return configured message
-    const fallbackAnswer = config.fallbackMessage ||
-      "I don't have a trained answer for that yet. Please try rephrasing your question.";
-
-    // Log (non-blocking)
-    ChatLog.create({
-      userId: userId || null,
-      question,
-      answer: fallbackAnswer,
-      matchedIds: [],
-      usedFallback: true,
-    }).catch(() => {});
-
-    return {
-      answer: fallbackAnswer,
-      matched: [],
-      usedFallback: true,
-    };
-  }
-
-  // ── 4. LLM naturalization (optional) ──
-  const matchedContext = aboveThreshold.map((r) => ({
+  // Context for the AI: strong matches, otherwise the 3 closest weak ones
+  const contextHits = (aboveThreshold.length > 0 ? aboveThreshold : results).slice(0, 3);
+  const matchedContext = contextHits.map((r) => ({
     question: r.entry.question,
     answer: r.entry.answer,
   }));
 
+  // Men/women pair and the pilgrim did not say which → answer for both
+  const pairAnswer = genderPairAnswer(question, aboveThreshold.slice(0, 4));
+  if (pairAnswer) {
+    ChatLog.create({
+      userId: userId && /^[a-f0-9]{24}$/i.test(String(userId)) ? userId : null,
+      question,
+      answer: pairAnswer,
+      matchedIds: aboveThreshold.map((r) => r.entry._id),
+      usedFallback: false,
+    }).catch(() => {});
+    return {
+      answer: pairAnswer,
+      matched: aboveThreshold.map((r) => ({ id: r.entry._id, question: r.entry.question, score: r.score })),
+      usedFallback: false,
+      mode: "llm-grounded",
+    };
+  }
+
+  // ── 3. Ask the AI model ──
   const llmResult = await naturalizeAnswer({
     systemPrompt: config.systemPrompt,
     model: config.model,
@@ -269,40 +283,53 @@ async function answerQuestion({ question, userId }) {
 
   let finalAnswer;
   let mode;
+  let usedFallback = false;
 
-  if (llmResult !== null) {
-    // LLM returned a grounded answer
+  // The model says this when it thinks the entries do not answer the question
+  const modelDeclined = llmResult !== null && /verified answer/i.test(llmResult);
+
+  // A stored answer is only shown instead of the model's "no verified answer" when the
+  // search match is very strong, so an unrelated entry is never presented as the answer.
+  const STRONG_MATCH = 0.5;
+  const top = aboveThreshold[0];
+  const strongMatch =
+    !!top && (top.semantic !== undefined ? top.semantic >= 0.6 || top.lexical >= STRONG_MATCH : top.score >= STRONG_MATCH);
+
+  if (llmResult !== null && !(modelDeclined && strongMatch)) {
     finalAnswer = llmResult;
-    mode = "llm-grounded";
-  } else {
-    // LLM unavailable — use the best match verbatim
+    mode = aboveThreshold.length > 0 ? "llm-grounded" : "llm-general";
+    usedFallback = modelDeclined; // shows the "rephrase" hint when the model had no answer
+  } else if (strongMatch || (llmResult === null && aboveThreshold.length > 0)) {
+    // AI unavailable, OR the model declined although search found a strong match:
+    // show the best knowledge-base answer instead.
+    // ── 4a. AI unavailable → best knowledge-base answer verbatim ──
     finalAnswer = aboveThreshold[0].entry.answer;
     mode = "extractive";
+  } else {
+    // ── 4b. AI unavailable and nothing matched → configured fallback ──
+    finalAnswer =
+      config.fallbackMessage ||
+      "I don't have a trained answer for that yet. Please try rephrasing your question.";
+    mode = "fallback";
+    usedFallback = true;
   }
 
-  // ── 5. Build matched metadata ──
   const matched = aboveThreshold.map((r) => ({
     id: r.entry._id,
     question: r.entry.question,
     score: r.score,
   }));
 
-  // ── 6. Log the interaction (non-blocking) ──
+  // ── 5. Log (non-blocking) ──
   ChatLog.create({
-    userId: userId || null,
+    userId: userId && /^[a-f0-9]{24}$/i.test(String(userId)) ? userId : null,
     question,
     answer: finalAnswer,
     matchedIds: matched.map((m) => m.id),
-    usedFallback: false,
+    usedFallback,
   }).catch(() => {});
 
-  // ── 7. Return ──
-  return {
-    answer: finalAnswer,
-    matched,
-    usedFallback: false,
-    mode,
-  };
+  return { answer: finalAnswer, matched, usedFallback, mode };
 }
 
 module.exports = {

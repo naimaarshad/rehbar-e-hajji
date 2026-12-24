@@ -483,7 +483,7 @@ export default function AskPilgrim() {
       title={t("askPilgrim.title", "Ask a Pilgrim")}
       subtitle={t("askPilgrim.subtitle", "Your personal AI guide for Hajj & Umrah questions")}
     >
-    <div className="flex flex-col min-h-[60vh] w-full">
+    <div className="flex flex-col w-full h-[calc(100vh-15rem)] min-h-[480px]">
 
       {/* ── Guidance note (static, no animation) ── */}
       <div className="mb-4">
@@ -491,7 +491,7 @@ export default function AskPilgrim() {
       </div>
 
       {/* ── Chat panel ── */}
-      <div className="flex-1 min-h-[480px] rounded-2xl border border-gold/40 bg-[#E8DBC1] shadow-[0_20px_60px_rgba(0,0,0,.35)] flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 rounded-2xl border border-gold/40 bg-[#E8DBC1] shadow-[0_20px_60px_rgba(0,0,0,.35)] flex flex-col overflow-hidden">
         {/* Message list */}
         <div
           ref={listRef}

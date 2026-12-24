@@ -68,6 +68,12 @@ export function Navbar() {
 
   const routeLocation = useLocation();
 
+  // true when this link is the page we are on (Admin Panel stays lit on /admin/…)
+  const isActive = (to) =>
+    to === "/"
+      ? routeLocation.pathname === "/"
+      : routeLocation.pathname === to || routeLocation.pathname.startsWith(to + "/");
+
   useEffect(() => {
     setMenuOpen(false);
   }, [routeLocation]);
@@ -128,26 +134,35 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <Link
           to={isLoggedIn ? "/dashboard" : "/"}
-          className="font-display text-xl font-bold tracking-tight text-emerald"
+          className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-emerald"
         >
-          {settings.logoUrl ? (
-            <img src={settings.logoUrl} alt={settings.siteName} className="h-8 w-auto" />
-          ) : (
-            settings.siteName || t("app.title")
-          )}
+          <img
+            src={settings.logoUrl || "/images/logo.png"}
+            alt=""
+            className="h-10 w-auto"
+          />
+          <span>{settings.siteName || t("app.title")}</span>
         </Link>
 
         {/* Desktop nav */}
         <div className="hidden md:flex flex-wrap items-center gap-1 text-sm">
-          {links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="px-2.5 py-2 rounded hover:bg-gold/10 hover:text-gold transition-colors"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {links.map((link) => {
+            const active = isActive(link.to);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                aria-current={active ? "page" : undefined}
+                className={`px-2.5 py-2 rounded transition-colors ${
+                  active
+                    ? "bg-gold/15 text-gold font-semibold"
+                    : "hover:bg-gold/10 hover:text-gold"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
 
           {isLoggedIn && (
             <button
@@ -240,15 +255,23 @@ export function Navbar() {
           {menuOpen && (
             <div className="absolute top-full start-0 end-0 mt-0 bg-paper/95 backdrop-blur-md border-t border-ink/10 shadow-2xl py-2 z-50">
               <div className="flex flex-col px-4 py-2 gap-1">
-                {links.map((link) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className="px-3 py-3 rounded hover:bg-gold/10 hover:text-gold transition-colors text-sm"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+                {links.map((link) => {
+                  const active = isActive(link.to);
+                  return (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      aria-current={active ? "page" : undefined}
+                      className={`px-3 py-3 rounded transition-colors text-sm ${
+                        active
+                          ? "bg-gold/15 text-gold font-semibold"
+                          : "hover:bg-gold/10 hover:text-gold"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
                 {isLoggedIn && (
                   <button
                     onClick={handleLogout}

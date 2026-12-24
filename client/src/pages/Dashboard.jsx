@@ -140,7 +140,7 @@ function StatPanel({ label, value, suffix = "", decimals = 0, sub, ringPct, ring
     <Parallax speed={parallaxSpeed} start="top bottom" end="bottom top">
       <div
         ref={panelRef}
-        className="surface-glass rounded-xl p-5 flex flex-col gap-3"
+        className="surface-glass border-gold/50! rounded-xl p-5 flex flex-col gap-3"
         data-stat-index={index}
       >
         {ringPct !== undefined ? (
@@ -170,7 +170,7 @@ function StatPanel({ label, value, suffix = "", decimals = 0, sub, ringPct, ring
 //  QuickNavCard — MagneticButton-style hover lift via GSAP
 // ═══════════════════════════════════════════════════════
 
-function QuickNavCard({ to, image, title, desc }) {
+function QuickNavCard({ to, image, title, desc, pos = "center" }) {
   const cardRef = useRef(null);
   const prefersReduced = useReducedMotion();
 
@@ -200,20 +200,21 @@ function QuickNavCard({ to, image, title, desc }) {
     <Link
       ref={cardRef}
       to={to}
-      className="group relative flex items-end min-h-[200px] lg:min-h-[240px] overflow-hidden rounded-2xl bg-ink no-underline"
+      className="group relative flex items-end aspect-[4/3] sm:aspect-[3/2] overflow-hidden rounded-2xl bg-ink border border-gold/50 no-underline"
       style={{ willChange: prefersReduced ? "auto" : "transform, box-shadow" }}
     >
       <img
         src={image}
         alt=""
         loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+        style={{ objectPosition: pos }}
       />
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, rgba(34, 45, 33,0.05) 0%, rgba(34, 45, 33,0.30) 45%, rgba(34, 45, 33,0.88) 100%)",
+            "linear-gradient(180deg, rgba(34, 45, 33,0) 0%, rgba(34, 45, 33,0.15) 55%, rgba(34, 45, 33,0.85) 100%)",
         }}
       />
       <div className="relative z-10 w-full p-5 flex items-end justify-between gap-3">
@@ -251,7 +252,7 @@ function EmptyState({ onCreatePlan }) {
   }, [prefersReduced]);
 
   return (
-    <div ref={containerRef} className="surface-sand rounded-2xl p-8 lg:p-12 text-center" style={{ borderColor: "rgba(191, 91, 50, 0.15)" }}>
+    <div ref={containerRef} className="surface-sand rounded-2xl p-8 lg:p-12 text-center" style={{ borderColor: "rgba(191, 91, 50, 0.5)" }}>
       {/* Decorative icon */}
       <div data-animate className="w-16 h-16 mx-auto mb-6 rounded-full bg-gold/10 flex items-center justify-center text-gold">
         <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -292,7 +293,7 @@ function DuaCard({ type, title }) {
   }, [type]);
 
   return (
-    <div className="surface-glass rounded-xl p-5">
+    <div className="surface-glass border-gold/50! rounded-xl p-5">
       <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between gap-4 text-left"
@@ -512,7 +513,7 @@ export default function Dashboard() {
       {/* ── Main panel: current ritual state / progress ring ── */}
       {hasPlan && (
         <div ref={mainPanelRef} style={{ willChange: "transform, opacity" }}>
-          <div className="bg-[#D6D6CF] rounded-2xl p-6 lg:p-8 shadow-2xl shadow-ink/30 border border-ink/20">
+          <div className="bg-[#D6D6CF] rounded-2xl p-6 lg:p-8 shadow-2xl shadow-ink/30 border border-gold/50">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
               {/* Large radial progress ring */}
               <div className="flex-shrink-0">
@@ -621,7 +622,7 @@ export default function Dashboard() {
         <Parallax speed={0.06} start="top bottom" end="bottom top">
           <Link
             to="/emergency"
-            className="flex items-center gap-4 rounded-xl bg-clay-alert/10 border border-clay-alert/20 p-5 text-ink hover:bg-clay-alert/15 transition-colors no-underline"
+            className="flex items-center gap-4 rounded-xl bg-clay-alert/10 border border-gold/50 p-5 text-ink hover:bg-clay-alert/15 transition-colors no-underline"
           >
             <div className="flex-shrink-0 w-12 h-12 rounded-full bg-clay-alert/15 flex items-center justify-center text-clay-alert">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -650,19 +651,20 @@ export default function Dashboard() {
       {/* ── Quick Nav (MagneticButton-style hover lift) ── */}
       <div data-stat-panel>
         <h3 className="typo-eyebrow mb-4">{t("dashboard.quickAccess", "Quick Access")}</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {[
-            { to: "/guide/hajj", image: "/images/arafat-jabal-rahmah.jpg", title: t("nav.hajj"), desc: t("dashboard.guideDesc", "Step-by-step Hajj guide") },
-            { to: "/guide/umrah", image: "/images/kaaba-tawaf.jpg", title: t("nav.umrah"), desc: t("dashboard.guideDesc", "Step-by-step Umrah guide") },
-            { to: "/planner", image: "/images/makkah-aerial.jpg", title: t("nav.planner"), desc: t("dashboard.plannerDesc", "Personalized ritual plan") },
-            { to: "/tawaf", image: "/images/tawaf-crowd.jpg", title: t("nav.tawaf"), desc: t("dashboard.tawafDesc", "Count circuits & rounds") },
-            { to: "/checklist", image: "/images/ihram-walking.jpg", title: t("nav.checklist"), desc: t("dashboard.checklistDesc", "Track preparation progress") },
-            { to: "/ask-pilgrim", image: "/images/dua-hands.jpg", title: t("nav.askPilgrim"), desc: t("dashboard.askDesc", "AI-powered Q&A assistant") },
+            { to: "/guide/hajj", image: "/images/arafat-jabal-rahmah.jpg", pos: "center 40%", title: t("nav.hajj"), desc: t("dashboard.guideDesc", "Step-by-step Hajj guide") },
+            { to: "/guide/umrah", image: "/images/kaaba-tawaf.jpg", pos: "center 44%", title: t("nav.umrah"), desc: t("dashboard.guideDesc", "Step-by-step Umrah guide") },
+            { to: "/planner", image: "/images/makkah-aerial.jpg", pos: "center 50%", title: t("nav.planner"), desc: t("dashboard.plannerDesc", "Personalized ritual plan") },
+            { to: "/tawaf", image: "/images/tawaf-crowd.jpg", pos: "center 25%", title: t("nav.tawaf"), desc: t("dashboard.tawafDesc", "Count circuits & rounds") },
+            { to: "/checklist", image: "/images/ihram-walking.jpg", pos: "center 70%", title: t("nav.checklist"), desc: t("dashboard.checklistDesc", "Track preparation progress") },
+            { to: "/ask-pilgrim", image: "/images/dua-hands.jpg", pos: "center 60%", title: t("nav.askPilgrim"), desc: t("dashboard.askDesc", "AI-powered Q&A assistant") },
           ].map((item) => (
             <QuickNavCard
               key={item.to}
               to={item.to}
               image={item.image}
+              pos={item.pos}
               title={item.title}
               desc={item.desc}
             />
@@ -681,7 +683,7 @@ export default function Dashboard() {
           </div>
           <div className="space-y-2.5">
             {recentChats.map((chat) => (
-              <div key={chat._id} className="surface-glass rounded-xl p-4">
+              <div key={chat._id} className="surface-glass border-gold/50! rounded-xl p-4">
                 <p className="text-sm font-medium text-ink truncate">{chat.question}</p>
                 <p className="text-xs text-ink/50 mt-1 line-clamp-2">{chat.answer}</p>
               </div>

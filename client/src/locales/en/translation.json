@@ -1,6 +1,5 @@
 {
   "app.title": "Rehbar-e-Hajji",
-
   "nav.home": "Home",
   "nav.login": "Login",
   "nav.register": "Register",
@@ -15,7 +14,6 @@
   "nav.logout": "Logout",
   "nav.language": "Language",
   "nav.admin": "Admin Panel",
-
   "auth.welcomeBack": "Welcome Back",
   "auth.createAccount": "Create Your Account",
   "auth.verifyEmail": "Verify Your Email",
@@ -50,7 +48,6 @@
   "auth.passwordsMatch": "Passwords do not match.",
   "auth.registrationFailed": "Registration failed. Please try again.",
   "auth.verificationFailed": "Verification failed. Please try again.",
-
   "planner.title": "Hajj & Umrah Planner",
   "planner.subtitle": "Tell us about yourself and we'll generate a personalised step-by-step plan.",
   "planner.resultTitle": "Your Personalized Plan",
@@ -79,7 +76,6 @@
   "planner.failed": "Failed to generate plan. Please try again.",
   "planner.steps": "steps",
   "planner.followInOrder": "Follow in order",
-
   "tawaf.title": "Tawaf & Sa'i Counter",
   "tawaf.subtitle": "Tap each circuit or round to keep count",
   "tawaf.tawaf": "Tawaf",
@@ -95,7 +91,6 @@
   "tawaf.infoSai": "Sa'i consists of 7 rounds between Safa and Marwah.",
   "tawaf.failedSave": "Failed to save count. Please try again.",
   "tawaf.failedReset": "Failed to reset. Please try again.",
-
   "checklist.title": "Hajj & Umrah Checklist",
   "checklist.subtitle": "Track your preparation and ritual progress",
   "checklist.preparation": "Preparation",
@@ -106,7 +101,6 @@
   "checklist.empty": "No items yet. Add one below.",
   "checklist.failedLoad": "Failed to load checklist.",
   "checklist.failedAdd": "Failed to add item.",
-
   "emergency.title": "Emergency Contacts",
   "emergency.subtitle": "Important numbers for your pilgrimage — tap to call",
   "emergency.medical": "Medical Centers",
@@ -119,14 +113,12 @@
   "emergency.footer": "These numbers are provided as a reference. Verify emergency contacts with your travel organiser before departure. In an emergency, dial",
   "emergency.ambulance": "for an ambulance",
   "emergency.police": "for police",
-
   "askPilgrim.title": "Ask a Pilgrim",
   "askPilgrim.subtitle": "Your personal AI guide for Hajj & Umrah questions",
   "askPilgrim.welcome": "Assalamu Alaikum! 👋 I'm your Hajj & Umrah assistant. Ask me anything about the rituals, Ihram rules, duas, locations, or how to prepare for your pilgrimage.",
   "askPilgrim.placeholder": "Ask about Hajj, Umrah, Ihram rules, duas…",
   "askPilgrim.sendHint": "Press Enter to send · Shift+Enter for new line",
   "askPilgrim.error": "Unable to get an answer right now. Please try again.",
-
   "guide.loading": "Loading guide…",
   "guide.error": "Something went wrong",
   "guide.errorDetail": "Could not load the guide. Please try again later.",
@@ -136,7 +128,6 @@
   "guide.commonMistakes": "Common Mistakes to Avoid",
   "guide.videoGuide": "Video guide",
   "guide.audioDua": "Supplication (Du'a) Audio",
-
   "dashboard.subtitle": "Here's your pilgrimage overview.",
   "dashboard.currentRitual": "Current Ritual",
   "dashboard.viewPlan": "View Plan",
@@ -162,14 +153,12 @@
   "dashboard.tawafDesc": "Count circuits & rounds",
   "dashboard.checklistDesc": "Track preparation progress",
   "dashboard.askDesc": "AI-powered Q&A assistant",
-
   "landing.badge": "Hajj & Umrah Companion",
   "landing.heroHeadline": "From your first intention to your last step — a guide that walks with you",
   "landing.heroSub": "A step-by-step ritual planner, Tawaf counter, AI-powered Q&A, and emergency contacts — built for pilgrims, tested by pilgrims.",
   "landing.ctaStart": "Start Your Guide",
   "landing.loginLink": "Already have an account? Log in",
   "landing.scroll": "Scroll",
-
   "landing.howLabel": "The Pilgrim's Path",
   "landing.howTitle": "Four stages, one sacred journey",
   "landing.howSub": "From preparation to completion — each phase has its own steps, duas, and guidance tailored to you.",
@@ -177,7 +166,6 @@
   "landing.stage2": "Ihram",
   "landing.stage3": "Rituals",
   "landing.stage4": "Return",
-
   "landing.featureGuideTitle": "Step-by-Step Ritual Guide",
   "landing.featureGuideDesc": "Follow each rite with detailed descriptions, locations, common mistakes to avoid, and audio duas.",
   "landing.featurePlannerTitle": "Personalized AI Planner",
@@ -194,25 +182,21 @@
   "landing.stage2Desc": "Enter the state of Ihram at the Miqat with the correct intention and recitations.",
   "landing.stage3Desc": "Follow each step — Tawaf, Sa'i, standing at Arafat, stoning, and more — with live counters and guidance.",
   "landing.stage4Desc": "Complete your rites, perform the farewell Tawaf, and carry the blessings home.",
-
   "landing.featuresLabel": "Everything you need",
   "landing.featuresTitle": "Built for the journey",
   "landing.featuresSub": "Six tools designed around the real needs of pilgrims — from planning to packing to prayer.",
   "landing.demoLabel": "Try it now",
   "landing.demoTitle": "Switch languages instantly",
   "landing.demoHint": "Click Arabic, English, or Urdu — every label, every page, every tool follows. RTL layout adapts automatically.",
-
   "landing.trustLabel": "Peace of mind",
   "landing.trustTitle": "Your data, your journey",
   "landing.privacyTitle": "Your privacy is protected",
   "landing.privacyDesc": "Your data is encrypted and never shared. We only store what's needed for your plan and checklist — no tracking, no ads, no third-party access.",
   "landing.offlineTitle": "Works offline",
   "landing.offlineDesc": "Core content — ritual steps, duas, and emergency contacts — is cached on your device. Access it even without internet in Makkah and Madinah.",
-
   "landing.footerTagline": "Your companion through the sacred journey.",
   "landing.footerLinks": "Quick Links",
   "landing.footerRights": "Built for pilgrims.",
-
   "admin.title": "Admin Panel",
   "admin.subtitle": "Manage Hajj & Umrah ritual steps, media, and guides.",
   "admin.addStep": "Add Step",
@@ -244,7 +228,6 @@
   "admin.tabDashboard": "Dashboard",
   "admin.tabSteps": "Ritual Steps",
   "admin.tabUsers": "Users",
-
   "admin.totalUsers": "Total Users",
   "admin.adminUsers": "Admins",
   "admin.totalSteps": "Ritual Steps",
@@ -254,11 +237,9 @@
   "admin.recentChats": "Recent AI Queries",
   "admin.noUsers": "No users found.",
   "admin.dashboardError": "Failed to load dashboard.",
-
   "admin.upload": "Upload",
   "admin.uploadSuccess": "File uploaded.",
   "admin.uploadFailed": "Upload failed.",
-
   "admin.editUser": "Edit User",
   "admin.fullName": "Full Name",
   "admin.email": "Email",
@@ -278,9 +259,21 @@
   "admin.deleteUserDataNote": "All their plans, chats, and data will be removed.",
   "admin.prev": "Prev",
   "admin.next": "Next",
-
   "comingSoon": "Coming Soon",
-
   "home.title": "Home",
-  "dashboard.title": "Dashboard"
+  "dashboard.title": "Dashboard",
+  "auth.loginSubtitle": "Continue your pilgrimage journey",
+  "auth.registerSubtitle": "Begin your pilgrimage journey",
+  "auth.checkInbox": "Check your inbox",
+  "auth.wrongEmail": "Wrong email?",
+  "auth.goBack": "Go back",
+  "auth.resend": "Resend code",
+  "auth.resendIn": "Resend in {{count}}s",
+  "auth.loginSuccess": "Login successful! Welcome back.",
+  "auth.emailVerified": "Email verified!",
+  "auth.weak": "Weak",
+  "auth.fair": "Fair",
+  "auth.strong": "Strong",
+  "auth.newHere": "New here?",
+  "guide.about": "About this step"
 }
