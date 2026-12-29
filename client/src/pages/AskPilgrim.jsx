@@ -24,13 +24,20 @@ const SUGGESTED_QUESTIONS = [
 // ═══════════════════════════════════════════════════════════════
 
 function GuidanceNote() {
+  const { t } = useTranslation();
   return (
     <div className="rounded-xl border border-gold/40 bg-[#E8DBC1] shadow-md px-4 py-3">
       <p className="text-xs text-ink/70 leading-relaxed">
-        This AI assistant provides general guidance based on common
-        scholarly traditions. For specific religious rulings (fatwa),
-        please consult a qualified scholar. Answers may not reflect
-        every school of thought.
+        {t(
+          "askPilgrim.guidanceNote",
+          "This AI assistant provides general guidance based on common scholarly traditions. For specific religious rulings (fatwa), please consult a qualified scholar. Answers may not reflect every school of thought."
+        )}
+      </p>
+      <p className="mt-1.5 text-xs font-medium text-ink/80 leading-relaxed">
+        {t(
+          "askPilgrim.englishNote",
+          "Please type your question in English. Answers are currently given in English."
+        )}
       </p>
     </div>
   );
@@ -63,6 +70,7 @@ function RingDot({ innerRef }) {
 }
 
 function TypingIndicator() {
+  const { t } = useTranslation();
   const dot1Ref = useRef(null);
   const dot2Ref = useRef(null);
   const dot3Ref = useRef(null);
@@ -124,7 +132,7 @@ function TypingIndicator() {
 
       {/* Dots container */}
       <div className="rounded-2xl rounded-tl-none bg-[#FFFCF5] border border-ink/10 px-4 py-3.5">
-        <div className="flex items-center gap-2.5" aria-label="Assistant is typing">
+        <div className="flex items-center gap-2.5" aria-label={t("askPilgrim.ariaTyping", "Assistant is typing")}>
           <RingDot innerRef={dot1Ref} />
           <RingDot innerRef={dot2Ref} />
           <RingDot innerRef={dot3Ref} />
@@ -174,7 +182,8 @@ function SuggestedChips({ onSelect, visible }) {
   );
 }
 
-function SuggestedChip({ question, onSelect }) {
+function SuggestedChip({ question, onSelect, index }) {
+  const { t } = useTranslation();
   const btnRef = useRef(null);
   const ctxRef = useRef(null);
   const xToRef = useRef(null);
@@ -238,7 +247,7 @@ function SuggestedChip({ question, onSelect }) {
       className="rounded-full border border-ink/12 bg-[#FFFCF5] px-3.5 py-1.5 text-xs font-medium text-ink/60 hover:text-ink hover:border-ink/25 transition-colors duration-200"
       style={{ willChange: "transform", position: "relative" }}
     >
-      {question}
+      {t(`askPilgrim.suggest.${index + 1}`, question)}
     </button>
   );
 }
@@ -248,6 +257,7 @@ function SuggestedChip({ question, onSelect }) {
 // ═══════════════════════════════════════════════════════════════
 
 function ChatBubble({ role, text, usedFallback }) {
+  const { t } = useTranslation();
   const bubbleRef = useRef(null);
   const prefersReduced = useReducedMotion();
 
@@ -313,12 +323,14 @@ function ChatBubble({ role, text, usedFallback }) {
         {usedFallback && (
           <div className="mt-3 pt-3 border-t border-ink/10 space-y-1.5">
             <p className="text-xs text-ink/50 leading-relaxed">
-              I couldn't find a specific answer in my knowledge base for this question.{' '}
-              Try rephrasing your question, or check the{' '}
-              <Link to="/ritual-guide" className="text-emerald underline hover:no-underline font-medium">Ritual Guide</Link>{' '}
-              and{' '}
-              <Link to="/emergency" className="text-emerald underline hover:no-underline font-medium">Emergency Contacts</Link>{' '}
-              for more information.
+              {t(
+                "askPilgrim.fbA",
+                "I couldn't find a specific answer in my knowledge base for this question. Try rephrasing your question, or check the"
+              )}{" "}
+              <Link to="/guide/umrah" className="text-emerald underline hover:no-underline font-medium">{t("askPilgrim.fbGuide", "Ritual Guide")}</Link>{" "}
+              {t("askPilgrim.fbAnd", "and")}{" "}
+              <Link to="/emergency" className="text-emerald underline hover:no-underline font-medium">{t("askPilgrim.fbEmergency", "Emergency Contacts")}</Link>{" "}
+              {t("askPilgrim.fbB", "for more information.")}
             </p>
           </div>
         )}
@@ -373,10 +385,8 @@ export default function AskPilgrim() {
   const { t } = useTranslation();
 
   const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      text: "Assalamu Alaikum! I'm your Hajj & Umrah assistant. Ask me anything about the rituals, Ihram rules, duas, locations, or how to prepare for your pilgrimage.",
-    },
+    // welcome: true -> the text is translated at render time, so it follows the language switch
+    { role: "assistant", welcome: true },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -441,14 +451,14 @@ export default function AskPilgrim() {
       } catch (err) {
         const msg =
           err.response?.data?.error ||
-          "Unable to get an answer right now. Please try again.";
+          t("askPilgrim.error", "Unable to get an answer right now. Please try again.");
         setError(msg);
       } finally {
         setLoading(false);
         inputRef.current?.focus();
       }
     },
-    [input, loading]
+    [input, loading, t]
   );
 
   // ── Handle chip select ──
@@ -479,7 +489,7 @@ export default function AskPilgrim() {
     <PageShell
       panel={false}
       maxWidth="max-w-4xl"
-      eyebrow="AI Guide"
+      eyebrow={t("askPilgrim.eyebrow", "AI Guide")}
       title={t("askPilgrim.title", "Ask a Pilgrim")}
       subtitle={t("askPilgrim.subtitle", "Your personal AI guide for Hajj & Umrah questions")}
     >
@@ -498,7 +508,19 @@ export default function AskPilgrim() {
           className="flex-1 min-h-0 overflow-y-auto px-4 lg:px-6 py-6 space-y-4 scroll-smooth"
         >
           {messages.map((msg, i) => (
-            <ChatBubble key={i} role={msg.role} text={msg.text} usedFallback={msg.usedFallback} />
+            <ChatBubble
+              key={i}
+              role={msg.role}
+              text={
+                msg.welcome
+                  ? t(
+                      "askPilgrim.welcome",
+                      "Assalamu Alaikum! I'm your Hajj & Umrah assistant. Ask me anything about the rituals, Ihram rules, duas, locations, or how to prepare for your pilgrimage."
+                    )
+                  : msg.text
+              }
+              usedFallback={msg.usedFallback}
+            />
           ))}
 
           {/* Typing indicator */}
@@ -511,7 +533,7 @@ export default function AskPilgrim() {
           {showSuggestions && chipsAnimated && !loading && (
             <div className="pt-2">
               <p className="text-xs font-mono text-ink/30 mb-3">
-                Try asking:
+                {t("askPilgrim.tryAsking", "Try asking:")}
               </p>
               <SuggestedChips
                 onSelect={handleChipSelect}
@@ -553,7 +575,7 @@ export default function AskPilgrim() {
               onClick={() => handleSend()}
               disabled={!input.trim() || loading}
               className="flex-shrink-0 rounded-xl bg-emerald p-3 text-paper hover:bg-emerald/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200"
-              aria-label="Send message"
+              aria-label={t("askPilgrim.ariaSend", "Send message")}
             >
               {loading ? (
                 <svg width="20" height="20" viewBox="0 0 20 20" className="animate-spin" aria-hidden="true">

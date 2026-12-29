@@ -10,7 +10,6 @@ const LANGUAGES = [
   { code: "ur", label: "اردو", dir: "rtl" },
 ];
 
-const PHRASE = "FROM YOUR FIRST INTENTION TO YOUR LAST STEP";
 
 /**
  * LandingFooter
@@ -20,6 +19,7 @@ const PHRASE = "FROM YOUR FIRST INTENTION TO YOUR LAST STEP";
  */
 export default function LandingFooter() {
   const { t, i18n } = useTranslation();
+  const PHRASE = t("landing.phrase", "FROM YOUR FIRST INTENTION TO YOUR LAST STEP");
 
   return (
     <footer className="relative bg-forest pt-14 pb-8 overflow-hidden">
@@ -32,7 +32,7 @@ export default function LandingFooter() {
 
       {/* Quiet marquee echo of the hero phrase */}
       <div className="mb-10 opacity-40">
-        <Marquee speed={20} direction="left" pauseOnHover ariaLabel="Footer slogan">
+        <Marquee speed={20} direction="left" pauseOnHover ariaLabel={t("landing.footerSlogan", "Footer slogan")}>
           <span className="inline-flex items-center gap-6 text-paper font-display text-xs tracking-[0.15em] uppercase">
             <span className="text-gold-soft/70">✦</span>
             {PHRASE}

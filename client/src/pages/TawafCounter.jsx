@@ -42,7 +42,7 @@ const TIPS = {
   ],
 };
 const DUA_AR = "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ";
-const DUA_EN = "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire. (2:201)";
+const DUA_EN = "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire. (2:201)"; // English default; translated via tawaf.duaMeaning
 
 /** Return SVG arc length & computed offset for a given count out of 7. */
 function ringGeometry(count) {
@@ -57,6 +57,7 @@ function ringGeometry(count) {
 // ═══════════════════════════════════════════════════════════
 
 function TactileRing({ count, onTap, loading, completed }) {
+  const { t } = useTranslation();
   const prefersReduced = useReducedMotion();
 
   const svgRef = useRef(null);
@@ -235,7 +236,7 @@ function TactileRing({ count, onTap, loading, completed }) {
       }}
       disabled={loading}
       className="relative select-none touch-none outline-none focus-visible:outline-2 focus-visible:outline-emerald focus-visible:outline-offset-8 rounded-full"
-      aria-label={`Tap to count. Current: ${count} of ${CIRCUITS_TOTAL}`}
+      aria-label={t("tawaf.ariaTap", "Tap to count. Current: {{count}} of {{total}}", { count, total: CIRCUITS_TOTAL })}
     >
       {/* SVG ring container */}
       <div
@@ -480,6 +481,7 @@ function CompletionMessage({ mode, onContinue }) {
 // ═══════════════════════════════════════════════════════════
 
 function ConfirmReset({ mode, onConfirm, onCancel, visible }) {
+  const { t } = useTranslation();
   const panelRef = useRef(null);
   const prefersReduced = useReducedMotion();
 
@@ -515,22 +517,24 @@ function ConfirmReset({ mode, onConfirm, onCancel, visible }) {
       style={{ willChange: "transform, opacity" }}
     >
       <p className="text-sm font-medium text-clay-alert mb-2">
-        Reset {mode === "tawaf" ? "Tawaf" : "Sa'i"} count to 0?
+        {t("tawaf.resetConfirm", "Reset {{mode}} count to 0?", {
+          mode: mode === "tawaf" ? t("tawaf.tawaf", "Tawaf") : t("tawaf.sai", "Sa'i"),
+        })}
       </p>
       <div className="flex items-center justify-center gap-3">
         <button
           onClick={onConfirm}
           className="px-4 py-1.5 rounded-lg bg-clay-alert text-paper text-sm font-semibold hover:bg-clay-alert/90 transition-colors"
-          aria-label="Confirm reset"
+          aria-label={t("tawaf.ariaConfirmReset", "Confirm reset")}
         >
           Reset
         </button>
         <button
           onClick={onCancel}
           className="px-4 py-1.5 rounded-lg bg-ink/5 text-ink/60 text-sm font-medium hover:bg-ink/10 transition-colors"
-          aria-label="Cancel reset"
+          aria-label={t("tawaf.ariaCancelReset", "Cancel reset")}
         >
-          Cancel
+          {t("tawaf.cancel", "Cancel")}
         </button>
       </div>
     </div>
@@ -584,7 +588,7 @@ function GuidanceCard({ mode, count }) {
           {String(idx + 1).padStart(2, "0")}
         </span>
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sand/80">
-          {mode === "tawaf" ? "Circuit" : "Round"} {idx + 1} / {CIRCUITS_TOTAL}
+          {mode === "tawaf" ? t("tawaf.circuit", "Circuit") : t("tawaf.round", "Round")} {idx + 1} / {CIRCUITS_TOTAL}
         </p>
       </div>
 
@@ -604,7 +608,9 @@ function GuidanceCard({ mode, count }) {
       >
         {DUA_AR}
       </p>
-      <p className="relative mt-1 text-xs leading-relaxed text-paper/75">{DUA_EN}</p>
+      {t("tawaf.duaMeaning", DUA_EN) && (
+        <p className="relative mt-1 text-xs leading-relaxed text-paper/75">{t("tawaf.duaMeaning", DUA_EN)}</p>
+      )}
     </div>
   );
 }
@@ -632,7 +638,7 @@ export default function TawafCounter() {
   const completed = count >= CIRCUITS_TOTAL;
 
   // Mode label for display
-  const modeLabel = mode === "tawaf" ? "Tawaf" : "Sa'i";
+  const modeLabel = mode === "tawaf" ? t("tawaf.tawaf", "Tawaf") : t("tawaf.sai", "Sa'i");
 
   // ── Load count ──
   const loadCount = useCallback(
@@ -724,16 +730,16 @@ export default function TawafCounter() {
       setCount(res.data.count);
 
       if (res.data.count >= CIRCUITS_TOTAL) {
-        addAlert(`${modeLabel} complete!`, "success");
+        addAlert(t("tawaf.alertComplete", "{{mode}} complete!", { mode: modeLabel }), "success");
       }
     } catch (err) {
       setCount(prevCount);
       setPrevCount(null);
-      setError("Failed to save count. Please try again.");
+      setError(t("tawaf.failedSave", "Failed to save count. Please try again."));
     } finally {
       setLoading(false);
     }
-  }, [loading, userId, completed, count, mode, prevCount, modeLabel, addAlert]);
+  }, [loading, userId, completed, count, mode, prevCount, modeLabel, addAlert, t]);
 
   // ── Undo handler ──
   const handleUndo = useCallback(() => {
@@ -759,15 +765,15 @@ export default function TawafCounter() {
       const res = await api.patch(`/api/tawaf/${userId}/reset?type=${mode}`);
       setCount(res.data.count);
       setPrevCount(null);
-      addAlert("Counter reset.", "info");
+      addAlert(t("tawaf.alertReset", "Counter reset."), "info");
     } catch (err) {
       setCount(prevCount);
       setPrevCount(null);
-      setError("Failed to reset. Please try again.");
+      setError(t("tawaf.failedReset", "Failed to reset. Please try again."));
     } finally {
       setLoading(false);
     }
-  }, [userId, mode, count, prevCount, addAlert]);
+  }, [userId, mode, count, prevCount, addAlert, t]);
 
   const handleCancelReset = useCallback(() => {
     setShowResetConfirm(false);
@@ -783,7 +789,7 @@ export default function TawafCounter() {
     return (
       <PageShell
         fit
-        eyebrow="طواف · Tawaf"
+        eyebrow={t("tawaf.eyebrow", "طواف · Tawaf")}
         title={t("tawaf.title", "Counter")}
       >
         <div className="flex flex-1 items-center justify-center">
@@ -803,7 +809,7 @@ export default function TawafCounter() {
   return (
     <PageShell
       fit
-      eyebrow="طواف · Tawaf"
+      eyebrow={t("tawaf.eyebrow", "طواف · Tawaf")}
       title={t("tawaf.title", "Counter")}
       subtitle={
         mode === "tawaf"
@@ -827,8 +833,8 @@ export default function TawafCounter() {
       <div className="mb-3 shrink-0">
         <SlidingPill
           options={[
-            { key: "tawaf", label: "Tawaf" },
-            { key: "sai", label: "Sa'i" },
+            { key: "tawaf", label: t("tawaf.tawaf", "Tawaf") },
+            { key: "sai", label: t("tawaf.sai", "Sa'i") },
           ]}
           value={mode}
           onChange={handleModeChange}
@@ -878,7 +884,7 @@ export default function TawafCounter() {
               onClick={handleUndo}
               disabled={!canUndo}
               className="inline-flex items-center gap-1.5 rounded-full border border-forest/30 bg-white px-5 py-1.5 text-sm font-medium text-forest hover:border-forest disabled:cursor-not-allowed disabled:opacity-30 transition-all duration-200"
-              aria-label="Undo last count"
+              aria-label={t("tawaf.ariaUndo", "Undo last count")}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
@@ -890,7 +896,7 @@ export default function TawafCounter() {
               onClick={handleResetRequest}
               disabled={loading}
               className="inline-flex items-center gap-1.5 rounded-full border border-clay-alert/40 bg-white px-5 py-1.5 text-sm font-medium text-clay-alert hover:border-clay-alert disabled:cursor-not-allowed disabled:opacity-30 transition-all duration-200"
-              aria-label="Reset counter"
+              aria-label={t("tawaf.ariaReset", "Reset counter")}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
@@ -928,7 +934,7 @@ export default function TawafCounter() {
               <div>
                 <p className="font-display text-3xl font-semibold leading-none text-forest">{count}</p>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/55">
-                  {mode === "tawaf" ? "Circuits done" : "Rounds done"}
+                  {mode === "tawaf" ? t("tawaf.circuitsDone", "Circuits done") : t("tawaf.roundsDone", "Rounds done")}
                 </p>
               </div>
               <div>
@@ -936,7 +942,7 @@ export default function TawafCounter() {
                   {Math.max(CIRCUITS_TOTAL - count, 0)}
                 </p>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/55">
-                  Remaining
+                  {t("tawaf.remaining", "Remaining")}
                 </p>
               </div>
             </div>

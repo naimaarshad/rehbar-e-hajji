@@ -80,26 +80,40 @@ function rowSpans(n) {
 //  Cards (plain boxes — no call buttons)
 // ═══════════════════════════════════════════════════════════════
 
+// "+966126691046" -> "966126691046" (used in translation keys)
+const keyOf = (p = "") => p.replace("+", "");
+
 function CriticalCard({ contact, span }) {
+  const { t } = useTranslation();
   return (
     <div
       className="flex flex-col justify-center min-h-0 rounded-2xl border-2 border-gold bg-clay-alert px-5 py-2 shadow-lg lg:[grid-column:span_var(--s)]"
       style={{ "--s": span }}
     >
       <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-paper/80">
-        Emergency · 24/7
+        {t("emergency.badge", "Emergency · 24/7")}
       </p>
-      <p className="mt-0.5 font-display text-3xl font-bold leading-none text-paper tabular-nums">
+      <p dir="ltr" className="mt-0.5 text-start font-display text-3xl font-bold leading-none text-paper tabular-nums">
         {formatPhone(contact.phoneNumber)}
       </p>
-      <p className="mt-1 text-sm font-semibold leading-tight text-paper">{contact.name}</p>
-      <p className="text-xs leading-snug text-paper/80 [@media(max-height:760px)]:hidden">{NOTES[contact.phoneNumber]}</p>
+      <p className="mt-1 text-sm font-semibold leading-tight text-paper">
+        {t(`emergency.name.n${keyOf(contact.phoneNumber)}`, contact.name)}
+      </p>
+      {NOTES[contact.phoneNumber] && (
+        <p className="text-xs leading-snug text-paper/80 [@media(max-height:760px)]:hidden">
+          {t(`emergency.note.n${keyOf(contact.phoneNumber)}`, NOTES[contact.phoneNumber])}
+        </p>
+      )}
     </div>
   );
 }
 
 function ContactCard({ contact, span }) {
-  const note = NOTES[contact.phoneNumber] || contact.region;
+  const { t } = useTranslation();
+  const k = keyOf(contact.phoneNumber);
+  const note = NOTES[contact.phoneNumber]
+    ? t(`emergency.note.n${k}`, NOTES[contact.phoneNumber])
+    : contact.region;
   return (
     <div
       className="relative flex flex-col justify-center min-h-0 overflow-hidden rounded-2xl border border-gold/40 bg-forest px-5 py-2 shadow-lg shadow-forest/30 lg:[grid-column:span_var(--s)]"
@@ -111,12 +125,16 @@ function ContactCard({ contact, span }) {
         aria-hidden="true"
       />
       <p className="relative font-mono text-[10px] uppercase tracking-[0.2em] text-sand/80">
-        {CATEGORY_LABEL[contact.category] || "Contact"}
+        {CATEGORY_LABEL[contact.category]
+          ? t(`emergency.cat.${contact.category}`, CATEGORY_LABEL[contact.category])
+          : t("emergency.cat.contact", "Contact")}
       </p>
-      <p className="relative mt-0.5 font-display text-2xl font-semibold leading-none text-gold-soft tabular-nums">
+      <p dir="ltr" className="relative mt-0.5 text-start font-display text-2xl font-semibold leading-none text-gold-soft tabular-nums">
         {formatPhone(contact.phoneNumber)}
       </p>
-      <p className="relative mt-1 text-sm font-semibold leading-tight text-paper">{contact.name}</p>
+      <p className="relative mt-1 text-sm font-semibold leading-tight text-paper">
+        {t(`emergency.name.n${k}`, contact.name)}
+      </p>
       {note && <p className="relative text-xs leading-snug text-paper/70 [@media(max-height:760px)]:hidden">{note}</p>}
     </div>
   );
@@ -170,7 +188,7 @@ export default function EmergencyContacts() {
   return (
     <PageShell
       fit
-      eyebrow="طوارئ · Emergency"
+      eyebrow={t("emergency.eyebrow", "طوارئ · Emergency")}
       title={t("emergency.title", "Emergency Contacts")}
       subtitle={t("emergency.subtitle", "Important numbers for your pilgrimage")}
     >
@@ -205,7 +223,9 @@ export default function EmergencyContacts() {
 
       {/* Footer line */}
       <div className="mt-2 flex shrink-0 items-center justify-between gap-3 text-xs text-ink/60">
-        <p className="truncate">Numbers are for Saudi Arabia. In real danger, dial 911 or 997 first.</p>
+        <p className="truncate">
+          {t("emergency.footerLine", "Numbers are for Saudi Arabia. In real danger, dial 911 or 997 first.")}
+        </p>
       </div>
     </PageShell>
   );

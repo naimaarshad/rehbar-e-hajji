@@ -17,19 +17,19 @@ const AYAT = [
 ];
 
 const STATS = [
-  { number: "10,000+", label: "Pilgrims guided" },
-  { number: "4", label: "Languages" },
-  { number: "24/7", label: "AI support" },
-  { number: "100%", label: "Offline-ready" },
+  { number: "10,000+", key: "pilgrims", label: "Pilgrims guided" },
+  { number: "4", key: "languages", label: "Languages" },
+  { number: "24/7", key: "support", label: "AI support" },
+  { number: "100%", key: "offline", label: "Offline-ready" },
 ];
 
 const FEATURE_PILLS = [
-  "Ritual Guide",
-  "Tawaf Counter",
-  "AI Planner",
-  "Ask Pilgrim",
-  "Emergency Contacts",
-  "Multilingual",
+  { key: "guide", label: "Ritual Guide" },
+  { key: "counter", label: "Tawaf Counter" },
+  { key: "planner", label: "AI Planner" },
+  { key: "ask", label: "Ask Pilgrim" },
+  { key: "emergency", label: "Emergency Contacts" },
+  { key: "multilingual", label: "Multilingual" },
 ];
 
 /**
@@ -60,12 +60,12 @@ export default function MarqueeSection() {
         {/* Stats row */}
         <div className="max-w-3xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-4 gap-6 mb-6">
           {STATS.map((stat) => (
-            <div key={stat.label} className="text-center">
+            <div key={stat.key} className="text-center">
               <div className="font-display text-3xl sm:text-4xl text-gold-gradient font-bold leading-none">
                 {stat.number}
               </div>
               <div className="text-paper/80 text-xs mt-1.5 font-medium tracking-wide">
-                {stat.label}
+                {t(`landing.stat.${stat.key}`, stat.label)}
               </div>
             </div>
           ))}
@@ -75,10 +75,10 @@ export default function MarqueeSection() {
         <div className="max-w-3xl mx-auto px-4 flex flex-wrap items-center justify-center gap-2 mb-6">
           {FEATURE_PILLS.map((pill) => (
             <span
-              key={pill}
+              key={pill.key}
               className="inline-block px-2.5 py-0.5 rounded-full border border-paper/35 text-paper text-[11px] font-medium tracking-wide"
             >
-              {pill}
+              {t(`landing.pill.${pill.key}`, pill.label)}
             </span>
           ))}
         </div>
@@ -93,9 +93,11 @@ export default function MarqueeSection() {
                 <span dir="rtl" lang="ar" className="font-arabic text-[1.5rem] sm:text-[1.7rem] text-gold-soft">
                   {a.ar}
                 </span>
-                <span className="text-paper/70 text-xs sm:text-sm">{a.en}</span>
+                {t(`landing.ayat.${i + 1}.en`, a.en) && (
+                  <span className="text-paper/70 text-xs sm:text-sm">{t(`landing.ayat.${i + 1}.en`, a.en)}</span>
+                )}
                 <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-gold-soft/80 mt-0.5">
-                  {a.ref}
+                  {t(`landing.ayat.${i + 1}.ref`, a.ref)}
                 </span>
               </span>
               <span className="text-gold-soft text-base leading-none">✦</span>
