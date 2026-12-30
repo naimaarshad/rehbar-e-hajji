@@ -15,11 +15,6 @@
  * Entry vectors are computed once and cached in memory (re-computed only when an
  * entry's text changes). If the embedding model is unavailable, this silently
  * falls back to the word-based search, so the chat never breaks.
- *
- * NEW: assessRelevance() decides whether a question is really about Hajj/Umrah
- * BEFORE the language model is called, so off-topic questions (e.g. "what is the
- * meaning of Naima") get the polite "not relevant" reply instead of a random
- * verse that merely looked "close".
  */
 const crypto = require("crypto");
 const { search } = require("./textSearch");
@@ -28,14 +23,8 @@ const MODEL_URL = (process.env.MODEL_URL || "http://localhost:8000").replace(/\/
 
 const W_SEM = 0.6;
 const W_LEX = 0.4;
-const SEM_MIN = 0.45; // a purely semantic match must be at least this similar (was 0.35)
+const SEM_MIN = 0.35; // a purely semantic match must be at least this similar
 const LEX_MIN = 0.12; // a purely word-based match must be at least this strong
-
-// Relevance gate (tune these with DEBUG_SEARCH=1, see bottom of this file)
-const REL_SEM = 0.45;     // minimum semantic score to be considered on-topic
-const STRONG_SEM = 0.62;  // at/above this, trust the match even without a domain word
-const REL_LEX = 0.2;      // minimum word-search score when the embedding model is off
-
 const ANSWER_CHARS = 300;
 const INDEX_WAIT_MS = 25000; // first request after start-up waits this long for the index
 
@@ -134,102 +123,4 @@ async function hybridSearch(question, entries, topK = 5) {
   return scored.slice(0, topK);
 }
 
-// ───────────────────────── Relevance gate ─────────────────────────
-
-// Words that are in tags/topics but say nothing about the subject.
-const VOCAB_STOP = new Set([
-  "the", "and", "for", "with", "what", "how", "why", "when", "where", "who", "which",
-  "can", "does", "should", "must", "are", "was", "will", "about", "from", "that", "this",
-  "meaning", "general", "info", "information", "question", "answer", "guide", "rules",
-]);
-
-// Core Hajj/Umrah words, in case a tag or topic is missing from the knowledge base.
-const CORE_WORDS = [
-  "hajj", "umrah", "umra", "ihram", "ehram", "tawaf", "sai", "saee", "safa", "marwa",
-  "kaaba", "kabah", "kaba", "makkah", "mecca", "madinah", "medina", "arafat", "arafah",
-  "muzdalifah", "mina", "jamarat", "jamrat", "zamzam", "mahram", "talbiyah", "talbiya",
-  "miqat", "halq", "taqsir", "qurbani", "sacrifice", "pilgrim", "pilgrimage", "haram",
-  "nabawi", "rawdah", "hajar", "aswad", "multazam", "hateem", "hijr", "maqam", "ibrahim",
-  "dua", "duas", "supplication", "mosque", "masjid", "visa", "tamattu", "qiran", "ifrad",
-];
-
-const tokenize = (s) =>
-  String(s || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9\u0600-\u06FF\s]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length >= 3);
-
-const stem = (w) => w.replace(/(ing|ed|es|s)$/, "");
-
-let vocabCache = { key: "", vocab: new Set(CORE_WORDS) };
-
-/** Builds the "domain vocabulary" from the topics and tags of the active entries. */
-function getVocab(entries) {
-  const key = String(entries.length) + ":" + entries.map((e) => (e.topic || "") + (e.tags || []).join(",")).join("|").length;
-  if (vocabCache.key === key) return vocabCache.vocab;
-  const vocab = new Set(CORE_WORDS);
-  for (const e of entries) {
-    for (const w of [...tokenize(e.topic), ...(e.tags || []).flatMap(tokenize)]) {
-      if (!VOCAB_STOP.has(w)) vocab.add(w);
-    }
-  }
-  vocabCache = { key, vocab };
-  return vocab;
-}
-
-/** True if the question contains at least one Hajj/Umrah domain word. */
-function hasDomainWord(question, entries) {
-  const vocab = getVocab(entries);
-  const stems = new Set([...vocab].map(stem));
-  return tokenize(question).some((w) => vocab.has(w) || stems.has(stem(w)));
-}
-
-/**
- * Decides whether the question is really about Hajj/Umrah.
- * Call this right after hybridSearch() and BEFORE calling the language model.
- *
- * @returns {{relevant: boolean, reason: string, best: object|null}}
- */
-function assessRelevance(question, results, entries) {
-  const best = results && results[0] ? results[0] : null;
-  const domain = hasDomainWord(question, entries);
-  let relevant = false;
-  let reason = "";
-
-  if (!best) {
-    reason = "no-match";
-  } else if (best.semantic !== undefined) {
-    // meaning-based search was available
-    if (best.semantic >= STRONG_SEM) {
-      relevant = true;
-      reason = "strong-semantic";
-    } else if (best.semantic >= REL_SEM && domain) {
-      relevant = true;
-      reason = "semantic+domain-word";
-    } else {
-      reason = domain ? "weak-semantic" : "no-domain-word";
-    }
-  } else {
-    // word-based search only (embedding model not running)
-    if (domain && best.score >= REL_LEX) {
-      relevant = true;
-      reason = "lexical+domain-word";
-    } else {
-      reason = domain ? "weak-lexical" : "no-domain-word";
-    }
-  }
-
-  if (process.env.DEBUG_SEARCH) {
-    const top = (results || []).slice(0, 3).map((r) => ({
-      q: r.entry.question,
-      semantic: r.semantic,
-      lexical: r.lexical,
-      score: r.score,
-    }));
-    console.log("[search]", JSON.stringify({ question, domain, relevant, reason, top }, null, 2));
-  }
-  return { relevant, reason, best };
-}
-
-module.exports = { hybridSearch, assessRelevance };
+module.exports = { hybridSearch };

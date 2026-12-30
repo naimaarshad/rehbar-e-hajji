@@ -32,7 +32,7 @@ function ProgressRing({ pct = 0, size = 140, strokeWidth = 6, label = "", value 
       { strokeDashoffset: circumference },
       { strokeDashoffset: targetOffset, duration: 1.2, ease: "power3.out" },
     );
-  }, [pct, circumference, targetOffset, prefersReduced]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pct, circumference, targetOffset, prefersReduced]); 
 
   return (
     <div

@@ -27,9 +27,9 @@ const STOPWORDS = new Set([
   "most","other","some","such","no","nor","not","only","own","same","so","than",
   "too","very","just","because","as","until","while","of","to","and","but","or",
   "if","also","please","tell","like","get","know","need","want","would","should",
-  "could","does","doing","done","make","made","take","took","use","used","using",
+  "could","does","doing","make","made","take","took","use","used","using",
   "say","said","see","saw","go","went","gone","come","came","give","gave","given",
-  "find","found","think","thought","ask","asked","calling","called",
+  "find","found","think","thought","ask","asked","calling","called","someone","somebody","anyone",
   // Arabic
   "في","من","على","إلى","عن","مع","كان","هذا","هذه","ذلك","تلك","هو","هي",
   "هم","هن","أن","إن","ما","لم","لن","لا","هل","أو","ثم","قد","كل","كانت",
@@ -51,6 +51,8 @@ const ALIASES = {
   arafah: "arafat", muzdelifa: "muzdalifah", muzdalifa: "muzdalifah",
   safa: "safa", marwah: "marwa",
   zamzam: "zamzam", zam: "zamzam",
+  lady: "woman", ladies: "women", female: "woman", females: "women", girl: "woman", girls: "women",
+  gents: "men", gent: "man", male: "man", males: "men", wife: "woman", wives: "women",
 };
 
 /** Very light English stemmer: circling / circled / circles / circle → "circl". */
@@ -70,13 +72,17 @@ function stem(word) {
  * ritual. Keys are stemmed words, values are standard terms.
  */
 const EXPANSIONS = {
-  circl: ["tawaf"], circumambulat: ["tawaf", "circl"], round: ["tawaf", "sai"],
+  circl: ["tawaf", "tawaf", "tawaf"], circumambulat: ["tawaf", "tawaf", "tawaf"], round: ["tawaf", "sai"], around: ["tawaf"], orbit: ["tawaf"],
   haircut: ["halq", "taqsir"], shav: ["halq"], trim: ["taqsir"], hair: ["halq", "taqsir"],
   ston: ["jamarat", "rami"], pebbl: ["jamarat", "rami"], throw: ["jamarat", "rami"],
   sacrific: ["qurbani", "hady"], anim: ["qurbani", "hady"],
   cloth: ["ihram"], dress: ["ihram"], wear: ["ihram"], garment: ["ihram"],
   water: ["zamzam"], walk: ["sai"], run: ["sai"], hill: ["safa", "marwa"],
   bath: ["ghusl"], intent: ["niyyah"], farewel: ["wada"], goodby: ["wada"],
+  herself: ["mahram"], myself: ["mahram"], themselv: ["mahram"], withoutmahram: ["mahram"],
+  alon: ["mahram"], solo: ["mahram"], unaccompani: ["mahram"], husband: ["mahram"], companion: ["mahram"],
+  argument: ["argu", "temper"], quarrel: ["argu", "temper"], fight: ["argu", "temper"], fought: ["argu", "temper"],
+  angry: ["temper", "argu"], anger: ["temper", "argu"], shout: ["temper", "argu"], rude: ["temper", "argu"], dispute: ["argu", "temper"],
   talbiy: ["talbiyah"], pilgrimag: ["hajj", "umrah"],
 };
 
@@ -95,6 +101,8 @@ function tokenize(text) {
   // Normalize: lowercase for Latin, preserve Arabic
   const normalized = text
     .toLowerCase()
+    // sa'i -> sai, ta'if -> taif (apostrophes must not split a word)
+    .replace(/['\u2019\u2018`\u02BF\u02BB]/g, "")
     // Remove diacritics (tashkeel) from Arabic text
     .replace(/[\u064B-\u065F\u0670]/g, "")
     // Normalize Arabic alef variants to bare alef
@@ -233,6 +241,11 @@ function search(query, entries, topK = 5) {
   if (!query || !entries || entries.length === 0) return [];
 
   let baseTokens = tokenize(query);
+  // "how do I / how to / steps of X" asks for the procedure. Entries phrase that as
+  // "How is X done?" or "How do I perform X?", so add that word to the query.
+  if (/\b(how\s+(do|to|can|should|is|are)|steps?\s+(of|for|to)|way\s+to|method|procedure)\b/i.test(query)) {
+    baseTokens = [...baseTokens, "done"].filter((t, i, arr) => arr.indexOf(t) === i);
+  }
   // "umrah"/"hajj" appear in almost every entry, so they carry little meaning
   // when the question is clearly about a specific topic we have synonyms for
   // ("what should I wear on umrah"), so drop them in that case.
@@ -283,10 +296,20 @@ function search(query, entries, topK = 5) {
   }));
 
   // Score each document against the query
-  const scored = docVectors.map(({ entry, vector }) => ({
-    entry,
-    score: cosineSimilarity(queryVector, vector),
-  }));
+  // Bonus for entries whose QUESTION uses (almost) the same words as the pilgrim's question,
+  // so "how do I perform umrah" prefers "How do I perform Umrah?" over longer look-alikes.
+  const askedWords = new Set(tokenize(query));
+  const scored = docVectors.map(({ entry, vector }) => {
+    let score = cosineSimilarity(queryVector, vector);
+    if (score > 0 && askedWords.size > 0) {
+      const qWords = new Set(tokenize(entry.question || ""));
+      let shared = 0;
+      for (const w of askedWords) if (qWords.has(w)) shared++;
+      const union = askedWords.size + qWords.size - shared;
+      score += 0.3 * (union > 0 ? shared / union : 0);
+    }
+    return { entry, score };
+  });
 
   // Sort descending by score, take top K
   return scored
@@ -299,4 +322,9 @@ function search(query, entries, topK = 5) {
     }));
 }
 
-module.exports = { search, tokenize, cosineSimilarity };
+/** Synonym tokens (stemmed) that a query token also stands for, e.g. circl -> tawaf */
+function expansionsOf(token) {
+  return (EXPANSIONS[token] || []).map(stem);
+}
+
+module.exports = { search, tokenize, cosineSimilarity, expansionsOf };
